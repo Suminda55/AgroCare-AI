@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Detect Disease</title>
+
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/navbar.css">
+    <link rel="stylesheet" href="css/detect.css">
+</head>
+
+<body>
+
+    <nav>
+        <h2>AgroCare AI</h2>
+
+        <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="detect.html">Detect Disease</a></li>
+        </ul>
+    </nav>
+
+    <section class="upload-container">
+
+        <h1>Plant Disease Detection</h1>
+
+        <p>Upload an image of a plant leaf.</p>
+
+        <input type="file"
+               id="plantImage"
+               accept="image/*">
+
+        <img id="preview"
+             alt="Plant image preview"
+             hidden>
+
+        <button class="btn" id="detectButton">
+            Detect Disease
+        </button>
+
+        <p id="result"></p>
+
+    </section>
+
+    <script src="js/upload.js"></script>
+
+</body>
+</html>
