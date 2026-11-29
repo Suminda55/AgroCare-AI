@@ -13,11 +13,14 @@ input.addEventListener("change", function () {
     const file = input.files[0];
 
     if (imageURL) {
+
         URL.revokeObjectURL(imageURL);
+
         imageURL = null;
     }
 
     preview.hidden = true;
+
     result.textContent = "";
 
     if (file && file.type.startsWith("image/")) {
@@ -35,17 +38,39 @@ input.addEventListener("change", function () {
     }
 
 });
+button.addEventListener("click", async function () {
 
-button.addEventListener("click", function () {
+    const file = input.files[0];
 
-    if (!imageURL) {
+    if (!file || !imageURL) {
 
         result.textContent = "Please upload an image first.";
 
-    } else {
+        return;
+    }
+
+    button.disabled = true;
+
+    input.disabled = true;
+
+    result.textContent = "Uploading image...";
+
+    try {
+
+        const data = await detectPlantDisease(file);
 
         result.textContent =
-            "Image ready. AI model is not connected yet.";
+            data.message + " | " + data.prediction;
+
+    } catch (error) {
+
+        result.textContent = "Error: " + error.message;
+
+    } finally {
+
+        button.disabled = false;
+
+        input.disabled = false;
 
     }
 
