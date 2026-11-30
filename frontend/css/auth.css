@@ -1,0 +1,98 @@
+.auth-container {
+    width: 90%;
+    max-width: 450px;
+    margin: 50px auto;
+    padding: 35px;
+    background-color: white;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+}
+.auth-container h1 {
+    color: #2e7d32;
+    text-align: center;
+    margin-bottom: 15px;
+    font-size: 30px;
+}
+.auth-container p {
+    text-align: center;
+    color: #666;
+    line-height: 1.5;
+    margin-bottom: 25px;
+}
+.auth-container form {
+    display: flex;
+    flex-direction: column;
+}
+
+.auth-container label {
+    font-weight: bold;
+    margin-bottom: 8px;
+    color: #243528;
+}
+
+.auth-container input {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 20px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 15px;
+}
+
+.auth-container input:focus {
+    outline: none;
+    border-color: #2e7d32;
+    box-shadow: 0 0 5px rgba(46, 125, 50, 0.2);
+}
+.auth-container .btn {
+    width: 100%;
+    font-size: 16px;
+    font-weight: bold;
+    margin-top: 5px;
+}
+.auth-container .btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}   
+.auth-container .auth-link {
+    margin-top: 20px;
+    margin-bottom: 0;
+    font-size: 14px;
+}
+
+.auth-link a {
+    color: #2e7d32;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.auth-link a:hover {
+    text-decoration: underline;
+}
+.auth-container #message {
+    margin-top: 15px;
+    margin-bottom: 0;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.auth-container #message.success {
+    color: #2e7d32;
+}
+
+.auth-container #message.error {
+    color: #d32f2f;
+}
+@media screen and (max-width: 600px) {
+
+    .auth-container {
+        width: 92%;
+        margin: 25px auto;
+        padding: 20px;
+    }
+
+    .auth-container h1 {
+        font-size: 25px;
+    }
+
+}
