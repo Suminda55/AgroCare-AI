@@ -14,6 +14,7 @@ from routes.home_routes import home_bp
 from routes.disease_routes import disease_bp
 from routes.auth_routes import auth_bp
 
+from routes.scan_routes import scan_bp
 
 app = Flask(__name__)
 
@@ -26,7 +27,7 @@ if not app.config["SECRET_KEY"]:
 app.register_blueprint(home_bp)
 app.register_blueprint(disease_bp)
 app.register_blueprint(auth_bp)
-
+app.register_blueprint(scan_bp)
 
 @app.route("/web/<path:filename>")
 def frontend(filename):
