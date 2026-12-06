@@ -1,0 +1,226 @@
+
+/* =================================
+   AGROCARE AI - DASHBOARD STYLES
+================================= */
+
+.dashboard-container {
+    width: 92%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 40px 0 60px;
+}
+
+/* Dashboard Header */
+
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    margin-bottom: 35px;
+}
+
+.dashboard-header .eyebrow {
+    color: #2e7d32;
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+}
+
+.dashboard-header h1 {
+    color: #173c25;
+    font-size: clamp(28px, 4vw, 40px);
+    margin-bottom: 10px;
+}
+
+.dashboard-header p {
+    color: #607466;
+    line-height: 1.6;
+}
+
+/* Statistics Cards */
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+    margin-bottom: 40px;
+}
+
+.stat-card {
+    background: #ffffff;
+    padding: 25px;
+    border-radius: 14px;
+    border: 1px solid #e0ebe1;
+    box-shadow: 0 4px 15px rgba(23, 60, 37, 0.06);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 22px rgba(23, 60, 37, 0.10);
+}
+
+.stat-card p {
+    color: #607466;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.stat-card h2 {
+    color: #2e7d32;
+    font-size: 32px;
+    margin: 14px 0 8px;
+}
+
+.stat-card small {
+    color: #89978d;
+    font-size: 13px;
+}
+
+/* Recent Scans Section */
+
+.recent-scans-section {
+    background: #ffffff;
+    padding: 28px;
+    border-radius: 14px;
+    border: 1px solid #e0ebe1;
+    box-shadow: 0 4px 15px rgba(23, 60, 37, 0.05);
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.section-heading h2 {
+    color: #173c25;
+    font-size: 23px;
+    margin-bottom: 8px;
+}
+
+.section-heading p {
+    color: #718078;
+    font-size: 14px;
+}
+
+.section-heading a {
+    color: #2e7d32;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.section-heading a:hover {
+    color: #1b5e20;
+    text-decoration: underline;
+}
+
+/* Scan Table */
+
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    margin-top: 25px;
+}
+
+.scan-table {
+    width: 100%;
+    min-width: 650px;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.scan-table thead {
+    background: #e8f5e9;
+}
+
+.scan-table th {
+    color: #245b2b;
+    font-size: 14px;
+    padding: 16px;
+}
+
+.scan-table td {
+    color: #526258;
+    font-size: 14px;
+    padding: 16px;
+    border-bottom: 1px solid #edf1ed;
+}
+
+.scan-table tbody tr:hover {
+    background: #f6fbf6;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 35px !important;
+    color: #89978d !important;
+}
+
+/* AgroCare Tip */
+
+.dashboard-tip {
+    background: #e8f5e9;
+    border-left: 5px solid #2e7d32;
+    padding: 25px;
+    border-radius: 10px;
+    margin-top: 28px;
+}
+
+.dashboard-tip h2 {
+    color: #1b5e20;
+    font-size: 20px;
+    margin-bottom: 10px;
+}
+
+.dashboard-tip p {
+    color: #526b56;
+    line-height: 1.7;
+}
+
+/* Responsive Design */
+
+@media (max-width: 768px) {
+
+    .dashboard-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .recent-scans-section {
+        padding: 20px;
+    }
+
+    .section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 480px) {
+
+    .dashboard-container {
+        width: 94%;
+        padding-top: 25px;
+    }
+
+    .dashboard-header h1 {
+        font-size: 27px;
+    }
+
+    .stat-card {
+        padding: 20px;
+    }
+
+    .dashboard-tip {
+        padding: 20px;
+    }
+}
