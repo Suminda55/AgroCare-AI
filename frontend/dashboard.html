@@ -1,0 +1,152 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Dashboard | AgroCare AI</title>
+
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/navbar.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+    <nav>
+        <div class="brand">
+            <a href="index.html">AgroCare AI</a>
+        </div>
+
+        <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="detect.html">Detect Disease</a></li>
+            <li><a href="dashboard.html">Dashboard</a></li>
+        </ul>
+    </nav>
+
+    <!-- Dashboard Content -->
+    <main class="dashboard-container">
+
+        <!-- Welcome Section -->
+        <section class="dashboard-header">
+
+            <div>
+                <p class="eyebrow">FARMER DASHBOARD</p>
+
+                <h1>Welcome to AgroCare AI</h1>
+
+                <p>
+                    Monitor your plant health scans
+                    and manage your farming activities.
+                </p>
+            </div>
+
+            <a href="detect.html" class="btn">
+                + New Scan
+            </a>
+
+        </section>
+
+        <!-- Statistics -->
+        <section class="stats-grid">
+
+            <article class="stat-card">
+                <p>Total Scans</p>
+                <h2 id="totalScans">--</h2>
+                <small>All uploaded plant images</small>
+            </article>
+
+            <article class="stat-card">
+                <p>Recent Scans</p>
+                <h2 id="recentScans">--</h2>
+                <small>Latest scan records</small>
+            </article>
+
+            <article class="stat-card">
+                <p>Latest Scan</p>
+                <h2 id="lastScanDate">--</h2>
+                <small>Your most recent scan date</small>
+            </article>
+
+        </section>
+
+        <!-- Recent Scans -->
+        <section class="recent-scans-section">
+
+            <div class="section-heading">
+
+                <div>
+                    <h2>Recent Scans</h2>
+
+                    <p>
+                        Your recently uploaded plant images.
+                    </p>
+                </div>
+
+                <a href="detect.html">
+                    Scan Another Plant
+                </a>
+
+            </div>
+
+            <div class="table-wrapper">
+
+                <table class="scan-table">
+
+                    <thead>
+                        <tr>
+                            <th>Scan ID</th>
+                            <th>Date</th>
+                            <th>Disease</th>
+                            <th>Confidence</th>
+                            <th>Image</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="recentScansBody">
+
+                        <tr>
+                            <td colspan="5" class="empty-state">
+                                Your recent scans will appear here.
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <!-- Farming Tip -->
+        <section class="dashboard-tip">
+
+            <h2>AgroCare Tip</h2>
+
+            <p>
+                Take a clear photograph of the affected leaf
+                in good lighting for better disease analysis.
+            </p>
+
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <p>
+            &copy; 2026 AgroCare AI. Supporting smarter farming.
+        </p>
+    </footer>
+
+    <script src="js/api.js" defer></script>
+    <script src="js/dashboard.js" defer></script>
+
+</body>
+
+</html>
