@@ -4,7 +4,8 @@ import math
 from models.scan_model import (
     create_scan,
     get_scans_by_user,
-    get_scan_by_id
+    get_scan_by_id,
+    get_scan_count_by_user
 )
 
 
@@ -106,6 +107,9 @@ def get_scan_history(user_id, limit=50):
 
     scans = get_scans_by_user(user_id, limit)
 
+    # Get total number of scans
+    total_count = get_scan_count_by_user(user_id)
+
     for scan in scans:
 
         if scan["confidence"] is not None:
@@ -116,10 +120,9 @@ def get_scan_history(user_id, limit=50):
 
     return {
         "success": True,
-        "scans": scans
+        "scans": scans,
+        "total_count": total_count
     }
-
-
 def get_scan_details(scan_id, user_id):
 
     user_id = validate_user_id(user_id)
@@ -143,6 +146,7 @@ def get_scan_details(scan_id, user_id):
             "success": False,
             "message": "Invalid scan ID"
         }
+
 
     scan = get_scan_by_id(scan_id, user_id)
 

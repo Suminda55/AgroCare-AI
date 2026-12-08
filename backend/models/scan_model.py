@@ -113,3 +113,33 @@ def get_scan_by_id(scan_id, user_id):
 
         if connection:
             connection.close()
+
+
+def get_scan_count_by_user(user_id):
+
+    connection = None
+    cursor = None
+
+    try:
+
+        connection = get_connection()
+        cursor = connection.cursor()
+
+        query = """
+            SELECT COUNT(*)
+            FROM scans
+            WHERE user_id = %s
+        """
+
+        cursor.execute(query, (user_id,))
+
+        result = cursor.fetchone()
+
+        return result[0] if result else 0
+
+    finally:
+        if cursor:
+            cursor.close()
+
+        if connection:
+            connection.close()
