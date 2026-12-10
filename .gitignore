@@ -1,9 +1,39 @@
+
+# Python
 __pycache__/
+*.pyc
+
+# Virtual environments
 venv/
 .venv/
+
+# Environment variables and credentials
 .env
-*.pyc
+.env.*
+!.env.example
+
+# User uploaded images
 uploads/
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# AI datasets and generated artifacts
 datasets/
+checkpoints/
+backups/
 *.keras
 *.h5
+*.tflite
+*.zip
+
+# AI generated metadata and reports
+/ai-model/metadata/
+/ai-model/reports/
+/ai-model/models/
+
+# Private credentials
+credentials.json
+service_account.json
+*.pem
+*.key
