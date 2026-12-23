@@ -29,11 +29,11 @@ def register_user(full_name, email, password):
             "message": "Name or email is too long"
         }
 
-    if len(password) < 8 or len(password) > 128:
+    if len(password) < 15 or len(password) > 128:
 
         return {
             "success": False,
-            "message": "Password must contain 8 to 128 characters"
+            "message": "Password must contain 15 to 128 characters"
         }
 
     existing_user = get_user_by_email(email)
@@ -68,7 +68,7 @@ def register_user(full_name, email, password):
         "user_id": user_id
     }
     
-def login_user(email, password):
+def login_user(email, password, session_secret=None):
 
     email = email.strip().lower()
 
@@ -91,7 +91,7 @@ def login_user(email, password):
             "message": "Invalid email or password"
         }
 
-    return {
+    result = {
         "success": True,
         "message": "Login successful",
         "user": {
@@ -100,6 +100,22 @@ def login_user(email, password):
             "email": user["email"]
         }
     }
+
+    if session_secret is not None:
+
+        from utils.security import (
+            make_password_session_stamp
+        )
+
+        result["_session_stamp"] = (
+            make_password_session_stamp(
+                user["user_id"],
+                user["password_hash"],
+                session_secret
+            )
+        )
+
+    return result
 from flask import Blueprint, request, jsonify, session
 
 from services.auth_service import (
@@ -227,3 +243,119 @@ def profile():
         "success": True,
         "user": user
     }), 200
+
+
+def update_profile_name(user_id, full_name):
+
+    import unicodedata
+
+    from models.user_model import update_user_name
+
+    if type(user_id) is not int or user_id <= 0:
+
+        raise ValueError("Invalid user ID.")
+
+    if not isinstance(full_name, str):
+
+        raise ValueError("Full name must be text.")
+
+    full_name = full_name.strip()
+
+    if not full_name or len(full_name) > 100:
+
+        raise ValueError(
+            "Full name must contain 1 to 100 characters."
+        )
+
+    if any(
+        unicodedata.category(char) == "Cc"
+        for char in full_name
+    ):
+
+        raise ValueError(
+            "Full name contains invalid characters."
+        )
+
+    user = update_user_name(
+        user_id,
+        full_name
+    )
+
+    if user is None:
+
+        return None
+
+    return {
+        "user_id": user["user_id"],
+        "full_name": user["full_name"],
+        "email": user["email"],
+        "created_at": (
+            user["created_at"].isoformat()
+            if user["created_at"] is not None
+            else None
+        )
+    }
+
+
+
+def change_user_password(
+    user_id,
+    current_password,
+    new_password
+):
+
+    from models.user_model import (
+        get_password_hash_by_id,
+        replace_user_password_hash
+    )
+
+    if type(user_id) is not int or user_id <= 0:
+
+        raise ValueError("Invalid user ID.")
+
+    if not isinstance(current_password, str):
+
+        raise ValueError("Invalid current password.")
+
+    if not 1 <= len(current_password) <= 128:
+
+        raise ValueError("Invalid current password.")
+
+    if not isinstance(new_password, str):
+
+        raise ValueError("Invalid new password.")
+
+    if not 15 <= len(new_password) <= 128:
+
+        raise ValueError(
+            "New password must contain 15 to 128 characters."
+        )
+
+    if current_password == new_password:
+
+        raise ValueError(
+            "Choose a password different from your current password."
+        )
+
+    existing_hash = get_password_hash_by_id(user_id)
+
+    if existing_hash is None:
+
+        return "not_found"
+
+    if not verify_password(
+        existing_hash,
+        current_password
+    ):
+
+        return "invalid_current"
+
+    new_hash = hash_password(new_password)
+
+    updated = replace_user_password_hash(
+        user_id,
+        existing_hash,
+        new_hash
+    )
+
+    return "success" if updated else "conflict"

@@ -119,6 +119,8 @@ if (loginForm) {
 
             loginForm.reset();
 
+            window.location.assign("dashboard.html");
+
         } catch (error) {
 
             showMessage(error.message, "error");

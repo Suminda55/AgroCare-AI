@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>My Profile | AgroCare AI</title>
+
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/navbar.css">
+    <link rel="stylesheet" href="css/profile.css">
+
+</head>
+<body>
+
+    <nav>
+        <div class="brand">
+            <a href="index.html">AgroCare AI</a>
+        </div>
+
+        <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="detect.html">Detect Disease</a></li>
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="profile.html" aria-current="page">Profile</a></li>
+        </ul>
+    </nav>
+
+    <main class="profile-page">
+
+        <header class="profile-header">
+            <h1>My Profile</h1>
+            <p>Manage your AgroCare AI account.</p>
+        </header>
+
+        <p id="profileStatus"
+           role="status"
+           aria-live="polite">
+            Loading profile...
+        </p>
+
+        <a id="profileLoginLink"
+           class="btn"
+           href="login.html"
+           hidden>
+            Log In
+        </a>
+
+        <div id="profileContent" hidden>
+
+            <section class="profile-summary">
+
+                <div class="profile-avatar"
+                     id="profileAvatar"
+                     aria-hidden="true">
+                </div>
+
+                <div>
+                    <h2 id="profileDisplayName"></h2>
+                    <p id="profileEmailText"></p>
+                    <small id="profileCreatedAt"></small>
+                </div>
+
+            </section>
+
+            <div class="profile-grid">
+
+                <section class="profile-card">
+
+                    <h2>Personal Information</h2>
+
+                    <form id="profileEditForm" method="post">
+
+                        <label for="profileFullName">
+                            Full name
+                        </label>
+
+                        <input id="profileFullName"
+                               type="text"
+                               maxlength="100"
+                               autocomplete="name"
+                               required>
+
+                        <label for="profileEmail">
+                            Email address
+                        </label>
+
+                        <input id="profileEmail"
+                               type="email"
+                               readonly>
+
+                        <p class="profile-hint">
+                            Email changes are not currently supported.
+                        </p>
+
+                        <button class="btn" type="submit">
+                            Save Changes
+                        </button>
+
+                    </form>
+
+                    <p id="profileEditMessage"
+                       class="form-message"
+                       role="status"
+                       aria-live="polite">
+                    </p>
+
+                </section>
+
+                <section class="profile-card">
+
+                    <h2>Account Security</h2>
+
+                    <form id="passwordChangeForm" method="post">
+
+                        <label for="currentPassword">
+                            Current password
+                        </label>
+
+                        <input type="password"
+                               id="currentPassword"
+                               maxlength="128"
+                               autocomplete="current-password"
+                               required>
+
+                        <label for="newPassword">
+                            New password
+                        </label>
+
+                        <input type="password"
+                               id="newPassword"
+                               minlength="15"
+                               maxlength="128"
+                               autocomplete="new-password"
+                               required>
+
+                        <label for="confirmNewPassword">
+                            Confirm new password
+                        </label>
+
+                        <input type="password"
+                               id="confirmNewPassword"
+                               minlength="15"
+                               maxlength="128"
+                               autocomplete="new-password"
+                               required>
+
+                        <p class="profile-hint">
+                            Use 15 to 128 characters.
+                            Changing your password will require
+                            signing in again.
+                        </p>
+
+                        <button class="btn" type="submit">
+                            Change Password
+                        </button>
+
+                    </form>
+
+                    <p id="passwordChangeMessage"
+                       class="form-message"
+                       role="status"
+                       aria-live="polite">
+                    </p>
+
+                </section>
+
+            </div>
+
+            <section class="profile-card logout-card">
+
+                <div>
+                    <h2>Sign Out</h2>
+                    <p>End your current browser session.</p>
+                </div>
+
+                <button id="profileLogoutButton"
+                        class="logout-button"
+                        type="button">
+                    Log Out
+                </button>
+
+            </section>
+
+        </div>
+
+    </main>
+
+    <script src="js/profile.js" defer></script>
+
+</body>
+</html>
