@@ -1,0 +1,949 @@
+{
+  "schema_version": 1,
+  "knowledge_base_id": "agrocare_disease_knowledge_v1",
+  "language": "en",
+  "review_status": "source_based_draft_pending_local_agricultural_expert_review",
+  "disclaimer": "This information is educational. A model result is not a confirmed diagnosis; symptoms may overlap with other diseases, pests or nutrient and environmental stress. Recommendations are conditional on confirmation. Model confidence is not a calibrated probability of a correct diagnosis.",
+  "management_heading": "Management if the diagnosis is confirmed",
+  "chemical_guidance": "No pesticide product, dose or schedule is prescribed. Consult a qualified local agricultural adviser and use only products authorized for the crop and purpose in your location, following the label.",
+  "local_guidance": {
+    "text": "In Sri Lanka, contact the Department of Agriculture or a local agricultural extension officer for diagnosis and locally appropriate advice.",
+    "source_id": "doa"
+  },
+  "sources": {
+    "ipm": {
+      "title": "FAO — Integrated Pest Management",
+      "url": "https://www.fao.org/agriculture/crops/thematic-sitemap/theme/spi/scpi-home/managing-ecosystems/integrated-pest-management"
+    },
+    "doa": {
+      "title": "Sri Lanka Department of Agriculture — HORDI Plant Pathology",
+      "url": "https://doa.gov.lk/hordi-division2-plant-pathology/"
+    },
+    "scab": {
+      "title": "University of Minnesota Extension — Apple scab",
+      "url": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/yard-and-garden-problems/apple-scab"
+    },
+    "apple_rot": {
+      "title": "Iowa State University Extension — Frog-eye / black rot",
+      "url": "https://yardandgarden.extension.iastate.edu/encyclopedia/frog-eye-black-rot-apples-and-pears"
+    },
+    "cedar": {
+      "title": "University of Minnesota Extension — Cedar-apple rust",
+      "url": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/yard-and-garden-problems/cedar-apple-rust"
+    },
+    "cherry_pm": {
+      "title": "University of California IPM — Cherry powdery mildew",
+      "url": "https://ipm.ucanr.edu/agriculture/cherry/powdery-mildew/"
+    },
+    "gray": {
+      "title": "University of Minnesota Extension — Gray leaf spot on corn",
+      "url": "https://extension.umn.edu/agriculture/crop-production/corn/gray-leaf-spot-on-corn"
+    },
+    "rust": {
+      "title": "University of Minnesota Extension — Common rust on corn",
+      "url": "https://extension.umn.edu/agriculture/crop-production/corn/common-rust-on-corn"
+    },
+    "nclb": {
+      "title": "University of Minnesota Extension — Northern corn leaf blight",
+      "url": "https://extension.umn.edu/agriculture/crop-production/corn/northern-corn-leaf-blight"
+    },
+    "grape_rot": {
+      "title": "University of Minnesota Extension — Black rot on grapes",
+      "url": "https://blog-fruit-vegetable-ipm.extension.umn.edu/2026/06/black-rot-on-grapes-guignardia-bidwellii.html"
+    },
+    "esca": {
+      "title": "University of California IPM — Esca",
+      "url": "https://ipm.ucanr.edu/agriculture/grape/esca-black-measles/"
+    },
+    "grape_spot": {
+      "title": "University of Kentucky — Leaf spots of grapes",
+      "url": "https://fruitscout.mgcafe.uky.edu/leaf-spots-grapes"
+    },
+    "hlb": {
+      "title": "USDA APHIS — Citrus greening and Asian citrus psyllid",
+      "url": "https://www.aphis.usda.gov/plant-pests-diseases/citrus-diseases/citrus-greening-and-asian-citrus-psyllid"
+    },
+    "peach": {
+      "title": "University of Kentucky — Bacterial leaf spot of peach",
+      "url": "https://fruitscout.mgcafe.uky.edu/bacterial-leaf-spot-peach"
+    },
+    "bacterial": {
+      "title": "University of Minnesota Extension — Bacterial spot of tomato and pepper",
+      "url": "https://extension.umn.edu/agriculture/specialty-crops/vegetable-farming/disease-and-insect-management/bacterial-spot-of-tomato-and-pepper"
+    },
+    "early": {
+      "title": "University of Minnesota Extension — Early blight in tomato and potato",
+      "url": "https://extension.umn.edu/agriculture/specialty-crops/vegetable-farming/disease-management/early-blight-in-tomato-and-potato"
+    },
+    "late": {
+      "title": "University of Minnesota Extension — Late blight of tomato and potato",
+      "url": "https://extension.umn.edu/agriculture/specialty-crops/vegetable-farming/disease-management/late-blight"
+    },
+    "squash": {
+      "title": "University of Minnesota Extension — Powdery mildew of cucurbits",
+      "url": "https://extension.umn.edu/agriculture/specialty-crops/vegetable-farming/disease-management/powdery-mildew-of-cucurbits"
+    },
+    "strawberry": {
+      "title": "University of California IPM — Leaf scorch of strawberries",
+      "url": "https://ipm.ucanr.edu/home-and-landscape/leaf-scorch-of-strawberries/"
+    },
+    "mold": {
+      "title": "University of Minnesota Extension — Tomato leaf mold",
+      "url": "https://extension.umn.edu/agriculture/specialty-crops/vegetable-farming/disease-management/tomato-leaf-mold"
+    },
+    "septoria": {
+      "title": "University of Illinois Extension — Septoria leaf spot of tomato",
+      "url": "https://extension.illinois.edu/plant-problems/septoria-leaf-spot-tomato"
+    },
+    "mites": {
+      "title": "Pacific Northwest Insect Management Handbook — Tomato spider mite",
+      "url": "https://pnwhandbooks.org/node/7875/print"
+    },
+    "mites_symptoms": {
+      "title": "University of Maryland Extension — Two-spotted spider mites in vegetables",
+      "url": "https://extension.umd.edu/resource/expect-see-two-spotted-spider-mites-vegetables"
+    },
+    "target": {
+      "title": "University of Florida IFAS — Disease management, target spot of tomato",
+      "url": "https://ipm.ifas.ufl.edu/pdfs/Chapter5-Disease_Mgmt.pdf#page=29"
+    },
+    "target_ipm": {
+      "title": "Pacific Pests, Pathogens & Weeds — Tomato target spot",
+      "url": "https://apps.lucidcentral.org/pppw_v10/text/web_full/entities/tomato_target_spot_163.htm"
+    },
+    "tylcv": {
+      "title": "University of Florida IFAS — Whitefly and tomato yellow leaf curl virus management",
+      "url": "https://ask.ifas.ufl.edu/publication/IN1430"
+    },
+    "tomv": {
+      "title": "University of California IPM — Tomato-infecting tobamoviruses",
+      "url": "https://ipm.ucanr.edu/agriculture/tomato/tobacco-mosaic/"
+    },
+    "sl_tomato": {
+      "title": "Sri Lanka Department of Agriculture — HORDI tomato crop guidance",
+      "url": "https://doa.gov.lk/hordi-crop-tomato/"
+    }
+  },
+  "classes": {
+    "Apple___Apple_scab": {
+      "crop": "Apple",
+      "display_name": "Apple scab",
+      "status": "potential_issue",
+      "category": "fungal_disease",
+      "priority": "consult_if_suspected",
+      "symptoms": [
+        "Velvety olive-colored leaf spots that become darker.",
+        "Heavy infection may cause yellowing and premature leaf drop."
+      ],
+      "management": [
+        "Remove fallen infected leaves from the orchard to reduce inoculum.",
+        "Ask an adviser to assess disease severity and management timing."
+      ],
+      "prevention": [
+        "Select locally suitable scab-resistant cultivars.",
+        "Prune for air movement and avoid long periods of leaf wetness."
+      ],
+      "source_ids": [
+        "scab"
+      ]
+    },
+    "Apple___Black_rot": {
+      "crop": "Apple",
+      "display_name": "Black rot / frogeye leaf spot",
+      "status": "potential_issue",
+      "category": "fungal_disease",
+      "priority": "consult_if_suspected",
+      "symptoms": [
+        "Small purple spots may enlarge with brown centers.",
+        "Check also for dead wood, cankers and shriveled fruit."
+      ],
+      "management": [
+        "Have cankers assessed; prune confirmed diseased or dead wood using clean tools.",
+        "Collect and dispose of infected fruit and prunings away from the orchard as locally advised."
+      ],
+      "prevention": [
+        "Remove fruit mummies and dead wood regularly.",
+        "Maintain tree vigor and clean pruning tools."
+      ],
+      "source_ids": [
+        "apple_rot"
+      ]
+    },
+    "Apple___Cedar_apple_rust": {
+      "crop": "Apple",
+      "display_name": "Cedar-apple rust",
+      "status": "potential_issue",
+      "category": "fungal_disease",
+      "priority": "consult_if_suspected",
+      "symptoms": [
+        "Yellow to orange spots may develop on apple leaves.",
+        "Spore-producing structures may appear below lesions."
+      ],
+      "management": [
+        "Assess severity and inspect nearby junipers for symptoms.",
+        "Minor infections may require monitoring rather than intervention."
+      ],
+      "prevention": [
+        "Choose resistant apple cultivars suitable for the area.",
+        "Discuss alternate-host management with an orchard adviser."
+      ],
+      "source_ids": [
+        "cedar"
+      ]
+    },
+    "Apple___healthy": {
+      "crop": "Apple",
+      "display_name": "Healthy (model classification)",
+      "status": "healthy",
+      "category": "healthy",
+      "priority": "routine_monitoring",
+      "symptoms": [
+        "No supported disease or pest was selected as the top prediction; this does not establish that the plant is healthy."
+      ],
+      "management": [
+        "Do not initiate disease treatment solely because of this result.",
+        "Inspect additional leaves, stems and fruit if symptoms are present; obtain expert advice if symptoms persist."
+      ],
+      "prevention": [
+        "Monitor plants regularly.",
+        "Use suitable clean planting material and crop-appropriate irrigation, nutrition and spacing."
+      ],
+      "source_ids": [
+        "ipm"
+      ]
+    },
+    "Blueberry___healthy": {
+      "crop": "Blueberry",
+      "display_name": "Healthy (model classification)",
+      "status": "healthy",
+      "category": "healthy",
+      "priority": "routine_monitoring",
+      "symptoms": [
+        "No supported disease or pest was selected as the top prediction; this does not establish that the plant is healthy."
+      ],
+      "management": [
+        "Do not initiate disease treatment solely because of this result.",
+        "Inspect additional leaves, stems and fruit if symptoms are present; obtain expert advice if symptoms persist."
+      ],
+      "prevention": [
+        "Monitor plants regularly.",
+        "Use suitable clean planting material and crop-appropriate irrigation, nutrition and spacing."
+      ],
+      "source_ids": [
+        "ipm"
+      ]
+    },
+    "Cherry_(including_sour)___Powdery_mildew": {
+      "crop": "Cherry",
+      "display_name": "Powdery mildew",
+      "status": "potential_issue",
+      "category": "fungal_disease",
+      "priority": "consult_if_suspected",
+      "symptoms": [
+        "White powder-like patches on foliage, particularly young growth.",
+        "Affected leaves may distort."
+      ],
+      "management": [
+        "Inspect susceptible growth and assess spread.",
+        "Manage dense canopy growth and seek advice on confirmed infection."
+      ],
+      "prevention": [
+        "Improve light penetration and airflow through appropriate pruning.",
+        "Monitor young leaves regularly during susceptible growth stages."
+      ],
+      "source_ids": [
+        "cherry_pm"
+      ]
+    },
+    "Cherry_(including_sour)___healthy": {
+      "crop": "Cherry",
+      "display_name": "Healthy (model classification)",
+      "status": "healthy",
+      "category": "healthy",
+      "priority": "routine_monitoring",
+      "symptoms": [
+        "No supported disease or pest was selected as the top prediction; this does not establish that the plant is healthy."
+      ],
+      "management": [
+        "Do not initiate disease treatment solely because of this result.",
+        "Inspect additional leaves, stems and fruit if symptoms are present; obtain expert advice if symptoms persist."
+      ],
+      "prevention": [
+        "Monitor plants regularly.",
+        "Use suitable clean planting material and crop-appropriate irrigation, nutrition and spacing."
+      ],
+      "source_ids": [
+        "ipm"
+      ]
+    },
+    "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot": {
+      "crop": "Corn (maize)",
+      "display_name": "Gray leaf spot",
+      "status": "potential_issue",
+      "category": "fungal_disease",
+      "priority": "consult_if_suspected",
+      "symptoms": [
+        "Elongated tan, gray or brown patches with straight edges constrained by leaf veins."
+      ],
+      "management": [
+        "Scout multiple plants to assess severity, especially in humid conditions.",
+        "Discuss whether intervention is justified based on growth stage and disease pressure."
+      ],
+      "prevention": [
+        "Use resistant hybrids.",
+        "Rotate with suitable non-host crops and manage infected crop residues."
+      ],
+      "source_ids": [
+        "gray"
+      ]
+    },
+    "Corn_(maize)___Common_rust_": {
+      "crop": "Corn (maize)",
+      "display_name": "Common rust",
+      "status": "potential_issue",
+      "category": "fungal_disease",
+      "priority": "consult_if_suspected",
+      "symptoms": [
+        "Raised reddish-brown pustules may occur on both leaf surfaces."
+      ],
+      "management": [
+        "Check affected and nearby plants for rust pustules.",
+        "Monitor spread; seek an adviser if infection is substantial."
+      ],
+      "prevention": [
+        "Select resistant hybrids and scout during the growing season."
+      ],
+      "source_ids": [
+        "rust"
+      ]
+    },
+    "Corn_(maize)___Northern_Leaf_Blight": {
+      "crop": "Corn (maize)",
+      "display_name": "Northern leaf blight",
+      "status": "potential_issue",
+      "category": "fungal_disease",
+      "priority": "consult_if_suspected",
+      "symptoms": [
+        "Long elliptical, cigar-like gray-green to tan leaf lesions."
+      ],
+      "management": [
+        "Inspect multiple plants and assess progression.",
+        "Consult an adviser about severity and crop stage before considering control."
+      ],
+      "prevention": [
+        "Select resistant hybrids.",
+        "Where suitable, rotate crops and manage infected residue."
+      ],
+      "source_ids": [
+        "nclb"
+      ]
+    },
+    "Corn_(maize)___healthy": {
+      "crop": "Corn (maize)",
+      "display_name": "Healthy (model classification)",
+      "status": "healthy",
+      "category": "healthy",
+      "priority": "routine_monitoring",
+      "symptoms": [
+        "No supported disease or pest was selected as the top prediction; this does not establish that the plant is healthy."
+      ],
+      "management": [
+        "Do not initiate disease treatment solely because of this result.",
+        "Inspect additional leaves, stems and fruit if symptoms are present; obtain expert advice if symptoms persist."
+      ],
+      "prevention": [
+        "Monitor plants regularly.",
+        "Use suitable clean planting material and crop-appropriate irrigation, nutrition and spacing."
+      ],
+      "source_ids": [
+        "ipm"
+      ]
+    },
+    "Grape___Black_rot": {
+      "crop": "Grape",
+      "display_name": "Black rot",
+      "status": "potential_issue",
+      "category": "fungal_disease",
+      "priority": "consult_if_suspected",
+      "symptoms": [
+        "Circular leaf spots may become reddish-brown with darker edges.",
+        "Infected berries can shrivel into hard mummies."
+      ],
+      "management": [
+        "Collect and remove infected grape mummies and affected debris.",
+        "Seek advice on protecting uninfected developing fruit."
+      ],
+      "prevention": [
+        "Remove residual mummified fruit and infected canes as appropriate.",
+        "Monitor leaves and clusters during wet weather."
+      ],
+      "source_ids": [
+        "grape_rot"
+      ]
+    },
+    "Grape___Esca_(Black_Measles)": {
+      "crop": "Grape",
+      "display_name": "Esca (black measles)",
+      "status": "potential_issue",
+      "category": "fungal_disease",
+      "priority": "prompt_expert_review",
+      "symptoms": [
+        "Discolored interveinal stripes with green tissue near veins; stripes may dry out.",
+        "Some berries develop dark spots and vines may decline."
+      ],
+      "management": [
+        "Arrange specialist inspection of symptomatic vines and woody tissue.",
+        "Established wood infection is not cured by foliar spraying; ask about rehabilitation or removal options."
+      ],
+      "prevention": [
+        "Seek local guidance on pruning timing and wound protection, especially during wet periods."
+      ],
+      "source_ids": [
+        "esca"
+      ]
+    },
+    "Grape___Leaf_blight_(Isariopsis_Leaf_Spot)": {
+      "crop": "Grape",
+      "display_name": "Leaf blight (Isariopsis leaf spot)",
+      "status": "potential_issue",
+      "category": "fungal_disease",
+      "priority": "consult_if_suspected",
+      "symptoms": [
+        "Leaf spotting may develop; multiple grape pathogens produce similar-looking lesions."
+      ],
+      "management": [
+        "Confirm the cause rather than distinguishing leaf spot fungi using a photo alone.",
+        "Improve vine vigor and assess whether disease is significant."
+      ],
+      "prevention": [
+        "Maintain canopy air circulation with suitable pruning, thinning, spacing and weed management."
+      ],
+      "source_ids": [
+        "grape_spot"
+      ]
+    },
+    "Grape___healthy": {
+      "crop": "Grape",
+      "display_name": "Healthy (model classification)",
+      "status": "healthy",
+      "category": "healthy",
+      "priority": "routine_monitoring",
+      "symptoms": [
+        "No supported disease or pest was selected as the top prediction; this does not establish that the plant is healthy."
+      ],
+      "management": [
+        "Do not initiate disease treatment solely because of this result.",
+        "Inspect additional leaves, stems and fruit if symptoms are present; obtain expert advice if symptoms persist."
+      ],
+      "prevention": [
+        "Monitor plants regularly.",
+        "Use suitable clean planting material and crop-appropriate irrigation, nutrition and spacing."
+      ],
+      "source_ids": [
+        "ipm"
+      ]
+    },
+    "Orange___Haunglongbing_(Citrus_greening)": {
+      "crop": "Orange",
+      "display_name": "Huanglongbing (citrus greening)",
+      "status": "potential_issue",
+      "category": "bacterial_disease",
+      "priority": "prompt_expert_review",
+      "symptoms": [
+        "Uneven yellow-green blotching that may differ between the two halves of a leaf.",
+        "Fruit may be misshapen and bitter; trees can decline."
+      ],
+      "management": [
+        "Contact a local plant health authority promptly for confirmation.",
+        "Avoid moving suspect citrus plants or propagation material.",
+        "There is no established cure for infected trees; follow official guidance for confirmed cases."
+      ],
+      "prevention": [
+        "Obtain certified disease-free citrus planting material.",
+        "Monitor for Asian citrus psyllid and follow local plant health guidance."
+      ],
+      "source_ids": [
+        "hlb",
+        "doa"
+      ]
+    },
+    "Peach___Bacterial_spot": {
+      "crop": "Peach",
+      "display_name": "Bacterial spot",
+      "status": "potential_issue",
+      "category": "bacterial_disease",
+      "priority": "consult_if_suspected",
+      "symptoms": [
+        "Small angular red-purple marks, sometimes surrounded by yellow tissue.",
+        "Centers can fall out, leaving holes; leaves may drop."
+      ],
+      "management": [
+        "Seek confirmation, especially if fruit or shoots are affected.",
+        "Remove confirmed diseased wood at suitable pruning times and dispose of debris appropriately."
+      ],
+      "prevention": [
+        "Select resistant cultivars and provide adequate spacing.",
+        "Avoid establishing new trees near infected trees."
+      ],
+      "source_ids": [
+        "peach"
+      ]
+    },
+    "Peach___healthy": {
+      "crop": "Peach",
+      "display_name": "Healthy (model classification)",
+      "status": "healthy",
+      "category": "healthy",
+      "priority": "routine_monitoring",
+      "symptoms": [
+        "No supported disease or pest was selected as the top prediction; this does not establish that the plant is healthy."
+      ],
+      "management": [
+        "Do not initiate disease treatment solely because of this result.",
+        "Inspect additional leaves, stems and fruit if symptoms are present; obtain expert advice if symptoms persist."
+      ],
+      "prevention": [
+        "Monitor plants regularly.",
+        "Use suitable clean planting material and crop-appropriate irrigation, nutrition and spacing."
+      ],
+      "source_ids": [
+        "ipm"
+      ]
+    },
+    "Pepper,_bell___Bacterial_spot": {
+      "crop": "Bell pepper",
+      "display_name": "Bacterial spot",
+      "status": "potential_issue",
+      "category": "bacterial_disease",
+      "priority": "consult_if_suspected",
+      "symptoms": [
+        "Small dark leaf lesions, sometimes with a surrounding yellow area.",
+        "Spots may also occur on fruit."
+      ],
+      "management": [
+        "Remove affected leaves where practical after confirmation.",
+        "Avoid handling plants while wet and limit splashing water."
+      ],
+      "prevention": [
+        "Use clean seed or symptom-free transplants from reliable suppliers.",
+        "Rotate away from susceptible nightshade crops and use drip or base irrigation."
+      ],
+      "source_ids": [
+        "bacterial"
+      ]
+    },
+    "Pepper,_bell___healthy": {
+      "crop": "Bell pepper",
+      "display_name": "Healthy (model classification)",
+      "status": "healthy",
+      "category": "healthy",
+      "priority": "routine_monitoring",
+      "symptoms": [
+        "No supported disease or pest was selected as the top prediction; this does not establish that the plant is healthy."
+      ],
+      "management": [
+        "Do not initiate disease treatment solely because of this result.",
+        "Inspect additional leaves, stems and fruit if symptoms are present; obtain expert advice if symptoms persist."
+      ],
+      "prevention": [
+        "Monitor plants regularly.",
+        "Use suitable clean planting material and crop-appropriate irrigation, nutrition and spacing."
+      ],
+      "source_ids": [
+        "ipm"
+      ]
+    },
+    "Potato___Early_blight": {
+      "crop": "Potato",
+      "display_name": "Early blight",
+      "status": "potential_issue",
+      "category": "fungal_disease",
+      "priority": "consult_if_suspected",
+      "symptoms": [
+        "Brown spots with concentric rings, often starting on older leaves.",
+        "Yellowing may accompany the lesions."
+      ],
+      "management": [
+        "Remove affected foliage when appropriate and keep it out of the production area.",
+        "Reduce soil splash and keep foliage dry during irrigation."
+      ],
+      "prevention": [
+        "Rotate with non-host crops and use resistant varieties where available.",
+        "Use suitable mulch and water at the base."
+      ],
+      "source_ids": [
+        "early"
+      ]
+    },
+    "Potato___Late_blight": {
+      "crop": "Potato",
+      "display_name": "Late blight",
+      "status": "potential_issue",
+      "category": "oomycete_disease",
+      "priority": "prompt_expert_review",
+      "symptoms": [
+        "Irregular water-soaked or dark leaf lesions that can expand rapidly.",
+        "In humid conditions, pale growth may be visible at lesion margins or on the underside."
+      ],
+      "management": [
+        "Seek prompt confirmation because late blight can spread rapidly to nearby crops.",
+        "Limit handling and movement of suspect plant material; ask an adviser how to dispose of confirmed infected plants."
+      ],
+      "prevention": [
+        "Use certified potato seed or healthy tomato transplants, as appropriate.",
+        "Choose resistant varieties where suitable and monitor during cool wet conditions."
+      ],
+      "source_ids": [
+        "late"
+      ]
+    },
+    "Potato___healthy": {
+      "crop": "Potato",
+      "display_name": "Healthy (model classification)",
+      "status": "healthy",
+      "category": "healthy",
+      "priority": "routine_monitoring",
+      "symptoms": [
+        "No supported disease or pest was selected as the top prediction; this does not establish that the plant is healthy."
+      ],
+      "management": [
+        "Do not initiate disease treatment solely because of this result.",
+        "Inspect additional leaves, stems and fruit if symptoms are present; obtain expert advice if symptoms persist."
+      ],
+      "prevention": [
+        "Monitor plants regularly.",
+        "Use suitable clean planting material and crop-appropriate irrigation, nutrition and spacing."
+      ],
+      "source_ids": [
+        "ipm"
+      ]
+    },
+    "Raspberry___healthy": {
+      "crop": "Raspberry",
+      "display_name": "Healthy (model classification)",
+      "status": "healthy",
+      "category": "healthy",
+      "priority": "routine_monitoring",
+      "symptoms": [
+        "No supported disease or pest was selected as the top prediction; this does not establish that the plant is healthy."
+      ],
+      "management": [
+        "Do not initiate disease treatment solely because of this result.",
+        "Inspect additional leaves, stems and fruit if symptoms are present; obtain expert advice if symptoms persist."
+      ],
+      "prevention": [
+        "Monitor plants regularly.",
+        "Use suitable clean planting material and crop-appropriate irrigation, nutrition and spacing."
+      ],
+      "source_ids": [
+        "ipm"
+      ]
+    },
+    "Soybean___healthy": {
+      "crop": "Soybean",
+      "display_name": "Healthy (model classification)",
+      "status": "healthy",
+      "category": "healthy",
+      "priority": "routine_monitoring",
+      "symptoms": [
+        "No supported disease or pest was selected as the top prediction; this does not establish that the plant is healthy."
+      ],
+      "management": [
+        "Do not initiate disease treatment solely because of this result.",
+        "Inspect additional leaves, stems and fruit if symptoms are present; obtain expert advice if symptoms persist."
+      ],
+      "prevention": [
+        "Monitor plants regularly.",
+        "Use suitable clean planting material and crop-appropriate irrigation, nutrition and spacing."
+      ],
+      "source_ids": [
+        "ipm"
+      ]
+    },
+    "Squash___Powdery_mildew": {
+      "crop": "Squash",
+      "display_name": "Powdery mildew",
+      "status": "potential_issue",
+      "category": "fungal_disease",
+      "priority": "consult_if_suspected",
+      "symptoms": [
+        "White, dusty patches on foliage that expand and merge.",
+        "Older leaves may yellow and die."
+      ],
+      "management": [
+        "Monitor affected leaves and extent of infection.",
+        "Improve airflow around vines by managing crowding and weeds."
+      ],
+      "prevention": [
+        "Select mildew-resistant varieties.",
+        "Provide adequate spacing and avoid unnecessary fertilizer."
+      ],
+      "source_ids": [
+        "squash"
+      ]
+    },
+    "Strawberry___Leaf_scorch": {
+      "crop": "Strawberry",
+      "display_name": "Leaf scorch",
+      "status": "potential_issue",
+      "category": "fungal_disease",
+      "priority": "consult_if_suspected",
+      "symptoms": [
+        "Purple to brown leaf spots that may merge.",
+        "Leaf margins can dry, curl and look scorched."
+      ],
+      "management": [
+        "Reduce prolonged leaf wetness and remove infected foliage or residues at suitable times.",
+        "Assess disease severity before deciding on additional control."
+      ],
+      "prevention": [
+        "Choose clean plants and resistant cultivars where available.",
+        "Allow air circulation and favor drip irrigation."
+      ],
+      "source_ids": [
+        "strawberry"
+      ]
+    },
+    "Strawberry___healthy": {
+      "crop": "Strawberry",
+      "display_name": "Healthy (model classification)",
+      "status": "healthy",
+      "category": "healthy",
+      "priority": "routine_monitoring",
+      "symptoms": [
+        "No supported disease or pest was selected as the top prediction; this does not establish that the plant is healthy."
+      ],
+      "management": [
+        "Do not initiate disease treatment solely because of this result.",
+        "Inspect additional leaves, stems and fruit if symptoms are present; obtain expert advice if symptoms persist."
+      ],
+      "prevention": [
+        "Monitor plants regularly.",
+        "Use suitable clean planting material and crop-appropriate irrigation, nutrition and spacing."
+      ],
+      "source_ids": [
+        "ipm"
+      ]
+    },
+    "Tomato___Bacterial_spot": {
+      "crop": "Tomato",
+      "display_name": "Bacterial spot",
+      "status": "potential_issue",
+      "category": "bacterial_disease",
+      "priority": "consult_if_suspected",
+      "symptoms": [
+        "Small dark leaf lesions, sometimes with a surrounding yellow area.",
+        "Spots may also occur on fruit."
+      ],
+      "management": [
+        "Remove affected leaves where practical after confirmation.",
+        "Avoid handling plants while wet and limit splashing water."
+      ],
+      "prevention": [
+        "Use clean seed or symptom-free transplants from reliable suppliers.",
+        "Rotate away from susceptible nightshade crops and use drip or base irrigation."
+      ],
+      "source_ids": [
+        "bacterial"
+      ]
+    },
+    "Tomato___Early_blight": {
+      "crop": "Tomato",
+      "display_name": "Early blight",
+      "status": "potential_issue",
+      "category": "fungal_disease",
+      "priority": "consult_if_suspected",
+      "symptoms": [
+        "Brown spots with concentric rings, often starting on older leaves.",
+        "Yellowing may accompany the lesions."
+      ],
+      "management": [
+        "Remove affected foliage when appropriate and keep it out of the production area.",
+        "Reduce soil splash and keep foliage dry during irrigation."
+      ],
+      "prevention": [
+        "Rotate with non-host crops and use resistant varieties where available.",
+        "Use suitable mulch and water at the base."
+      ],
+      "source_ids": [
+        "early"
+      ]
+    },
+    "Tomato___Late_blight": {
+      "crop": "Tomato",
+      "display_name": "Late blight",
+      "status": "potential_issue",
+      "category": "oomycete_disease",
+      "priority": "prompt_expert_review",
+      "symptoms": [
+        "Irregular water-soaked or dark leaf lesions that can expand rapidly.",
+        "In humid conditions, pale growth may be visible at lesion margins or on the underside."
+      ],
+      "management": [
+        "Seek prompt confirmation because late blight can spread rapidly to nearby crops.",
+        "Limit handling and movement of suspect plant material; ask an adviser how to dispose of confirmed infected plants."
+      ],
+      "prevention": [
+        "Use certified potato seed or healthy tomato transplants, as appropriate.",
+        "Choose resistant varieties where suitable and monitor during cool wet conditions."
+      ],
+      "source_ids": [
+        "late",
+        "sl_tomato"
+      ]
+    },
+    "Tomato___Leaf_Mold": {
+      "crop": "Tomato",
+      "display_name": "Leaf mold",
+      "status": "potential_issue",
+      "category": "fungal_disease",
+      "priority": "consult_if_suspected",
+      "symptoms": [
+        "Pale yellow areas on upper leaf surfaces.",
+        "Olive to brown velvety growth beneath corresponding spots."
+      ],
+      "management": [
+        "Inspect leaf undersides and confirm the cause.",
+        "Improve ventilation, reduce excessive humidity and avoid overhead irrigation."
+      ],
+      "prevention": [
+        "Use suitable resistant varieties and healthy seed.",
+        "Keep tools and growing structures clean and provide spacing."
+      ],
+      "source_ids": [
+        "mold"
+      ]
+    },
+    "Tomato___Septoria_leaf_spot": {
+      "crop": "Tomato",
+      "display_name": "Septoria leaf spot",
+      "status": "potential_issue",
+      "category": "fungal_disease",
+      "priority": "consult_if_suspected",
+      "symptoms": [
+        "Small rounded spots with lighter centers and dark borders.",
+        "Tiny dark specks may appear within spots, often on lower leaves first."
+      ],
+      "management": [
+        "Remove confirmed affected leaves and crop debris when appropriate.",
+        "Reduce water splash onto leaves."
+      ],
+      "prevention": [
+        "Rotate crops and avoid carrying over infected debris.",
+        "Monitor lower foliage and keep leaves dry when watering."
+      ],
+      "source_ids": [
+        "septoria"
+      ]
+    },
+    "Tomato___Spider_mites Two-spotted_spider_mite": {
+      "crop": "Tomato",
+      "display_name": "Two-spotted spider mite",
+      "status": "potential_issue",
+      "category": "pest",
+      "priority": "consult_if_suspected",
+      "symptoms": [
+        "Fine pale speckling, bronzing or yellowing of leaves.",
+        "Inspect leaf undersides for mites and fine webbing."
+      ],
+      "management": [
+        "Confirm mites using magnification.",
+        "Address drought and dust stress, and conserve natural predators; discuss biological control with an adviser."
+      ],
+      "prevention": [
+        "Maintain suitable irrigation and avoid excessive nitrogen.",
+        "Avoid unnecessary broad-spectrum pesticide applications that disrupt natural enemies."
+      ],
+      "source_ids": [
+        "mites",
+        "mites_symptoms"
+      ]
+    },
+    "Tomato___Target_Spot": {
+      "crop": "Tomato",
+      "display_name": "Target spot",
+      "status": "potential_issue",
+      "category": "fungal_disease",
+      "priority": "consult_if_suspected",
+      "symptoms": [
+        "Small brown lesions with pale centers and darker borders.",
+        "Damage can start inside dense foliage; fruit lesions may become sunken."
+      ],
+      "management": [
+        "Inspect interior foliage and confirm the cause because other tomato spots look similar.",
+        "Reduce canopy crowding and avoid overhead watering."
+      ],
+      "prevention": [
+        "Start with healthy seedlings and manage weed hosts.",
+        "Rotate with appropriately selected non-host crops."
+      ],
+      "source_ids": [
+        "target",
+        "target_ipm"
+      ]
+    },
+    "Tomato___Tomato_Yellow_Leaf_Curl_Virus": {
+      "crop": "Tomato",
+      "display_name": "Tomato yellow leaf curl virus",
+      "status": "potential_issue",
+      "category": "viral_disease",
+      "priority": "prompt_expert_review",
+      "symptoms": [
+        "Leaves may curl upward and yellow; growth may be stunted."
+      ],
+      "management": [
+        "Inspect for whiteflies and seek diagnostic confirmation.",
+        "Discuss removal of confirmed infected plants and integrated whitefly management; sprays do not cure a virus-infected plant."
+      ],
+      "prevention": [
+        "Start with virus-free transplants and select tolerant varieties where suitable.",
+        "Manage whitefly exposure and remove crop residues after harvest."
+      ],
+      "source_ids": [
+        "tylcv"
+      ]
+    },
+    "Tomato___Tomato_mosaic_virus": {
+      "crop": "Tomato",
+      "display_name": "Tomato mosaic virus",
+      "status": "potential_issue",
+      "category": "viral_disease",
+      "priority": "prompt_expert_review",
+      "symptoms": [
+        "Light and dark green mosaic coloring; leaves may become distorted."
+      ],
+      "management": [
+        "Limit handling of suspect plants and avoid sharing contaminated tools.",
+        "Seek confirmation and guidance on removing infected plants; pesticide treatment cannot cure virus infection."
+      ],
+      "prevention": [
+        "Choose clean seed and suitable resistant cultivars.",
+        "Practice strict tool, hand and equipment hygiene."
+      ],
+      "source_ids": [
+        "tomv"
+      ]
+    },
+    "Tomato___healthy": {
+      "crop": "Tomato",
+      "display_name": "Healthy (model classification)",
+      "status": "healthy",
+      "category": "healthy",
+      "priority": "routine_monitoring",
+      "symptoms": [
+        "No supported disease or pest was selected as the top prediction; this does not establish that the plant is healthy."
+      ],
+      "management": [
+        "Do not initiate disease treatment solely because of this result.",
+        "Inspect additional leaves, stems and fruit if symptoms are present; obtain expert advice if symptoms persist."
+      ],
+      "prevention": [
+        "Monitor plants regularly.",
+        "Use suitable clean planting material and crop-appropriate irrigation, nutrition and spacing."
+      ],
+      "source_ids": [
+        "ipm"
+      ]
+    }
+  }
+}

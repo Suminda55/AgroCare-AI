@@ -10,7 +10,7 @@
 
     <link rel="stylesheet" href="css/main.css">
     <link rel="stylesheet" href="css/navbar.css">
-    <link rel="stylesheet" href="css/detect.css">
+    <link rel="stylesheet" href="css/detect.css?v=5">
 </head>
 
 <body>
@@ -80,10 +80,55 @@
 
         </section>
 
+
+        <section id="recommendationCard"
+                 class="recommendation-card"
+                 aria-labelledby="recommendationTitle"
+                 hidden>
+
+            <h2 id="recommendationTitle">
+                Plant Care Recommendations
+            </h2>
+
+            <p id="recommendationDisease"></p>
+
+            <div id="recommendationPriority"
+                 class="recommendation-priority">
+            </div>
+
+            <h3 id="symptomsHeading">Common symptoms</h3>
+            <ul id="recommendationSymptoms"></ul>
+
+            <h3 id="managementHeading">Management</h3>
+            <ul id="recommendationManagement"></ul>
+
+            <h3>Prevention</h3>
+            <ul id="recommendationPrevention"></ul>
+
+            <h3>Source references</h3>
+            <ul id="recommendationSources"></ul>
+
+            <div class="recommendation-safety">
+                <p id="recommendationDisclaimer"></p>
+                <p id="recommendationChemicalGuidance"></p>
+                <p id="recommendationLocalGuidance"></p>
+                <p>
+                    Local agricultural expert review pending.
+                </p>
+            </div>
+
+        </section>
+
+        <p id="recommendationUnavailable"
+           role="status"
+           hidden>
+            Plant care guidance is currently unavailable.
+        </p>
+
     </section>
 
     <script src="js/api.js?v=4"></script>
-    <script src="js/upload.js?v=4"></script>
+    <script src="js/upload.js?v=5"></script>
 
 </body>
 </html>

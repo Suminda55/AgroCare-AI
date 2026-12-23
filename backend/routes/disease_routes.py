@@ -14,6 +14,7 @@ from utils.validators import allowed_file
 
 from services.image_service import save_image
 from services.scan_service import save_scan
+from services.recommendation_service import get_recommendation
 
 from services.inference_service import (
     predict_image_bytes,
@@ -100,6 +101,24 @@ def detect_disease():
             payload
         )
 
+        # Resolve recommendations before persisting the scan
+
+        try:
+            recommendation = get_recommendation(
+                prediction["class_name"]
+            )
+
+        except Exception:
+
+            current_app.logger.exception(
+                "Disease recommendation service unavailable"
+            )
+
+            return jsonify({
+                "success": False,
+                "message": "Disease guidance is temporarily unavailable"
+            }), 503
+
         # Restore the upload stream position
 
         image.stream.seek(0)
@@ -167,7 +186,9 @@ def detect_disease():
             ),
 
             "top_predictions":
-                prediction["top_predictions"]
+                prediction["top_predictions"],
+
+            "recommendation": recommendation
 
         }), 201
 

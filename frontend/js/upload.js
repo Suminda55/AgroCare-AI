@@ -26,6 +26,158 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
 let imageURL = null;
 
 
+
+const recommendationCard =
+    document.getElementById("recommendationCard");
+
+const recommendationUnavailable =
+    document.getElementById("recommendationUnavailable");
+
+
+function clearRecommendation() {
+
+    recommendationCard.hidden = true;
+    recommendationUnavailable.hidden = true;
+}
+
+
+function fillRecommendationList(id, items) {
+
+    const list = document.getElementById(id);
+
+    list.replaceChildren();
+
+    if (!Array.isArray(items)) {
+        return;
+    }
+
+    for (const item of items) {
+
+        if (typeof item !== "string") {
+            continue;
+        }
+
+        const li = document.createElement("li");
+
+        li.textContent = item;
+
+        list.appendChild(li);
+    }
+}
+
+
+function displayRecommendation(data) {
+
+    clearRecommendation();
+
+    const rec = data.recommendation;
+
+    if (!rec || rec.class_name !== data.disease_name) {
+
+        recommendationUnavailable.hidden = false;
+
+        return;
+    }
+
+    const healthy = rec.status === "healthy";
+
+    document.getElementById(
+        "recommendationDisease"
+    ).textContent = `${rec.crop} - ${rec.display_name}`;
+
+    const priority = document.getElementById(
+        "recommendationPriority"
+    );
+
+    const priorities = {
+        routine_monitoring: "Routine monitoring",
+        consult_if_suspected: "Confirm suspected condition",
+        prompt_expert_review: "Prompt expert review recommended"
+    };
+
+    priority.textContent =
+        priorities[rec.priority] || "Seek agricultural advice";
+
+    priority.dataset.level =
+        rec.priority === "prompt_expert_review"
+            ? "urgent"
+            : "normal";
+
+    document.getElementById(
+        "symptomsHeading"
+    ).textContent = healthy
+        ? "What this result means"
+        : "Common symptoms";
+
+    document.getElementById(
+        "managementHeading"
+    ).textContent = healthy
+        ? "Routine plant care"
+        : "Management if diagnosis is confirmed";
+
+    fillRecommendationList(
+        "recommendationSymptoms",
+        rec.symptoms
+    );
+
+    fillRecommendationList(
+        "recommendationManagement",
+        rec.management
+    );
+
+    fillRecommendationList(
+        "recommendationPrevention",
+        rec.prevention
+    );
+
+    const sources = document.getElementById(
+        "recommendationSources"
+    );
+
+    sources.replaceChildren();
+
+    for (const source of rec.sources || []) {
+
+        try {
+
+            const url = new URL(source.url);
+
+            if (url.protocol !== "https:") {
+                continue;
+            }
+
+            const li = document.createElement("li");
+            const link = document.createElement("a");
+
+            link.href = url.href;
+            link.textContent = source.title;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+
+            li.appendChild(link);
+            sources.appendChild(li);
+
+        } catch {
+            continue;
+        }
+    }
+
+    document.getElementById(
+        "recommendationDisclaimer"
+    ).textContent = rec.disclaimer || "";
+
+    document.getElementById(
+        "recommendationChemicalGuidance"
+    ).textContent = rec.chemical_guidance || "";
+
+    document.getElementById(
+        "recommendationLocalGuidance"
+    ).textContent = rec.local_guidance?.text || "";
+
+    recommendationCard.hidden = false;
+}
+
+
 function displayPrediction(data) {
 
     const confidence = Number(data.confidence);
@@ -86,6 +238,7 @@ input.addEventListener("change", function () {
 
     preview.hidden = true;
     predictionCard.hidden = true;
+    clearRecommendation();
     result.textContent = "";
 
     if (!file) {
@@ -135,6 +288,7 @@ button.addEventListener("click", async function () {
     input.disabled = true;
 
     predictionCard.hidden = true;
+    clearRecommendation();
 
     result.textContent =
         "Analyzing leaf image. Please wait...";
@@ -144,6 +298,7 @@ button.addEventListener("click", async function () {
         const data = await detectPlantDisease(file);
 
         displayPrediction(data);
+        displayRecommendation(data);
 
         result.textContent = "Analysis completed.";
 
