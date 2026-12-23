@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Scan Report | AgroCare AI</title>
+
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/navbar.css">
+    <link rel="stylesheet" href="css/detect.css?v=5">
+    <link rel="stylesheet" href="css/scan-report.css">
+</head>
+
+<body>
+
+    <nav>
+        <div class="brand">
+            <a href="index.html">AgroCare AI</a>
+        </div>
+
+        <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="detect.html">Detect Disease</a></li>
+            <li><a href="dashboard.html">Dashboard</a></li>
+        </ul>
+    </nav>
+
+    <main class="report-page">
+
+        <a class="report-back"
+           href="dashboard.html">
+            Back to Dashboard
+        </a>
+
+        <header class="report-header">
+            <h1>Plant Health Scan Report</h1>
+            <p>Review your saved prediction and current plant care guidance.</p>
+        </header>
+
+        <p id="reportStatus"
+           role="status"
+           aria-live="polite">
+            Loading scan report...
+        </p>
+
+        <section id="reportContent" hidden>
+
+            <section class="report-overview">
+
+                <div class="report-image-panel">
+
+                    <img id="reportImage"
+                         alt="Original uploaded plant image">
+
+                    <p id="reportImageError" hidden>
+                        Original image is unavailable.
+                    </p>
+
+                </div>
+
+                <div class="report-assessment">
+
+                    <p id="reportScanMetadata"></p>
+
+                    <h2 id="reportDisease"></h2>
+
+                    <p id="reportPredictionStatus"></p>
+
+                    <div class="confidence-heading">
+                        <span>Stored model confidence</span>
+                        <strong id="reportConfidence"></strong>
+                    </div>
+
+                    <progress id="reportConfidenceBar"
+                              max="100"
+                              value="0"
+                              aria-label="Stored model confidence">
+                    </progress>
+
+                    <p class="prediction-note">
+                        This is a previously saved prediction.
+                        AI inference has not been repeated.
+                    </p>
+
+                </div>
+
+            </section>
+
+            <section id="recommendationCard"
+                     class="recommendation-card"
+                     hidden>
+
+                <h2>Plant Care Recommendations</h2>
+
+                <div id="reportPriority"
+                     class="recommendation-priority">
+                </div>
+
+                <h3 id="reportSymptomsHeading">
+                    Common symptoms
+                </h3>
+
+                <ul id="reportSymptoms"></ul>
+
+                <h3 id="reportManagementHeading">
+                    Management if confirmed
+                </h3>
+
+                <ul id="reportManagement"></ul>
+
+                <h3>Prevention</h3>
+                <ul id="reportPrevention"></ul>
+
+                <h3>Source references</h3>
+                <ul id="reportSources"></ul>
+
+                <div class="recommendation-safety">
+
+                    <p id="reportDisclaimer"></p>
+                    <p id="reportChemicalGuidance"></p>
+                    <p id="reportLocalGuidance"></p>
+
+                    <p>
+                        Guidance is retrieved from the current
+                        knowledge base. Local agricultural expert
+                        review is pending.
+                    </p>
+
+                </div>
+
+            </section>
+
+            <p id="reportNoGuidance" hidden>
+                This saved scan does not have a supported prediction
+                for disease-specific guidance.
+            </p>
+
+        </section>
+
+    </main>
+
+    <script src="js/scan-report.js" defer></script>
+
+</body>
+</html>

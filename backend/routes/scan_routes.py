@@ -100,3 +100,169 @@ def scan_image(scan_id):
         Config.UPLOAD_FOLDER,
         filename
     )
+
+
+
+@scan_bp.route(
+    "/api/scans/statistics",
+    methods=["GET"]
+)
+def scan_statistics():
+
+    from flask import current_app
+
+    from services.scan_service import (
+        get_scan_statistics
+    )
+
+    user_id = session.get("user_id")
+
+    if user_id is None:
+
+        return jsonify({
+            "success": False,
+            "message": "Please login first"
+        }), 401
+
+    try:
+
+        result = get_scan_statistics(user_id)
+
+        response = jsonify(result)
+
+        response.headers["Cache-Control"] = "no-store"
+
+        return response, (
+            200 if result["success"] else 401
+        )
+
+    except Exception:
+
+        current_app.logger.exception(
+            "Scan statistics unavailable"
+        )
+
+        return jsonify({
+            "success": False,
+            "message": "Unable to load scan statistics"
+        }), 500
+
+
+
+@scan_bp.route("/api/scans/search", methods=["GET"])
+def search_scan_records():
+
+    from flask import current_app
+
+    from services.scan_service import (
+        search_scan_history,
+        validate_user_id
+    )
+
+    user_id = validate_user_id(
+        session.get("user_id")
+    )
+
+    if user_id is None:
+
+        return jsonify({
+            "success": False,
+            "message": "Please login first"
+        }), 401
+
+    try:
+
+        search = request.args.get("q", "")
+        status = request.args.get("status", "all")
+
+        page = int(
+            request.args.get("page", "1")
+        )
+
+        page_size = int(
+            request.args.get("page_size", "20")
+        )
+
+        result = search_scan_history(
+            user_id,
+            search,
+            status,
+            page,
+            page_size
+        )
+
+        response = jsonify(result)
+
+        response.headers["Cache-Control"] = "no-store"
+
+        return response, 200
+
+    except ValueError as exc:
+
+        return jsonify({
+            "success": False,
+            "message": str(exc)
+        }), 400
+
+    except Exception:
+
+        current_app.logger.exception(
+            "Scan history search failed"
+        )
+
+        return jsonify({
+            "success": False,
+            "message": "Unable to search scan history"
+        }), 500
+
+
+
+@scan_bp.route(
+    "/api/scans/<int:scan_id>/report",
+    methods=["GET"]
+)
+def scan_report(scan_id):
+
+    from flask import current_app
+
+    from services.scan_service import (
+        get_scan_report,
+        validate_user_id
+    )
+
+    user_id = validate_user_id(
+        session.get("user_id")
+    )
+
+    if user_id is None:
+
+        return jsonify({
+            "success": False,
+            "message": "Please login first"
+        }), 401
+
+    try:
+
+        result = get_scan_report(
+            scan_id,
+            user_id
+        )
+
+        response = jsonify(result)
+
+        response.headers["Cache-Control"] = "no-store"
+
+        return response, (
+            200 if result["success"] else 404
+        )
+
+    except Exception:
+
+        current_app.logger.exception(
+            "Scan report unavailable"
+        )
+
+        return jsonify({
+            "success": False,
+            "message": "Unable to load scan report"
+        }), 500

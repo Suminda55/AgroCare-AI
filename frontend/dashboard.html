@@ -10,7 +10,7 @@
 
     <link rel="stylesheet" href="css/main.css">
     <link rel="stylesheet" href="css/navbar.css">
-    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/dashboard.css?v=3">
 </head>
 
 <body>
@@ -51,26 +51,72 @@
 
         </section>
 
-        <!-- Statistics -->
-        <section class="stats-grid">
+
+        <p id="statisticsStatus"
+           class="statistics-status"
+           role="status"
+           aria-live="polite">
+            Loading dashboard statistics...
+        </p>
+
+        <section class="stats-grid"
+                 aria-label="Scan statistics">
 
             <article class="stat-card">
                 <p>Total Scans</p>
                 <h2 id="totalScans">--</h2>
-                <small>All uploaded plant images</small>
+                <small>All saved scans</small>
             </article>
 
             <article class="stat-card">
-                <p>Recent Scans</p>
-                <h2 id="recentScans">--</h2>
-                <small>Latest scan records</small>
+                <p>Healthy Predictions</p>
+                <h2 id="healthyScans">--</h2>
+                <small>Model-classified healthy</small>
+            </article>
+
+            <article class="stat-card disease-stat">
+                <p>Disease Predictions</p>
+                <h2 id="diseaseScans">--</h2>
+                <small>Disease and pest predictions</small>
             </article>
 
             <article class="stat-card">
-                <p>Latest Scan</p>
-                <h2 id="lastScanDate">--</h2>
-                <small>Your most recent scan date</small>
+                <p>Average Confidence</p>
+                <h2 id="averageConfidence">--</h2>
+                <small id="confidenceSampleCount">
+                    Recognized predictions only
+                </small>
             </article>
+
+            <article class="stat-card">
+                <p>Unclassified Scans</p>
+                <h2 id="unclassifiedScans">--</h2>
+                <small>Legacy or unsupported labels</small>
+            </article>
+
+        </section>
+
+        <section class="activity-section">
+
+            <div class="activity-heading">
+                <div>
+                    <h2>Scan Activity</h2>
+                    <p>Last 7 calendar days</p>
+                </div>
+
+                <span id="weeklyScanTotal"></span>
+            </div>
+
+            <ol id="scanActivity"
+                class="activity-chart"
+                aria-label="Daily scan counts">
+            </ol>
+
+            <p class="activity-note">
+                Dates follow the database server calendar.
+                Predictions are not confirmed diagnoses.
+                Model confidence is not model accuracy.
+            </p>
 
         </section>
 
@@ -80,10 +126,13 @@
             <div class="section-heading">
 
                 <div>
-                    <h2>Recent Scans</h2>
+                    <h2>Scan History</h2>
 
                     <p>
-                        Your recently uploaded plant images.
+                        Showing <strong id="recentScans">--</strong>
+                        scans on this page.
+                        Newest shown:
+                        <strong id="lastScanDate">--</strong>.
                     </p>
                 </div>
 
@@ -93,6 +142,55 @@
 
             </div>
 
+
+            <form id="scanSearchForm" class="scan-search-form">
+
+                <label>
+                    Search scans
+                    <input id="scanSearchInput"
+                           type="search"
+                           maxlength="80"
+                           placeholder="Crop, disease or scan ID">
+                </label>
+
+                <label>
+                    Prediction type
+                    <select id="scanStatusFilter">
+                        <option value="all">All predictions</option>
+                        <option value="healthy">Healthy</option>
+                        <option value="disease">Disease or pest</option>
+                        <option value="unclassified">Unclassified</option>
+                    </select>
+                </label>
+
+                <label>
+                    Results per page
+                    <select id="scanPageSize">
+                        <option value="5">5</option>
+                        <option value="10">10</option>
+                        <option value="20" selected>20</option>
+                        <option value="50">50</option>
+                    </select>
+                </label>
+
+                <button type="submit" class="btn">
+                    Search
+                </button>
+
+                <button type="button"
+                        id="scanClearFilters"
+                        class="secondary-btn">
+                    Clear
+                </button>
+
+            </form>
+
+            <p id="scanSearchSummary"
+               class="scan-search-summary"
+               role="status"
+               aria-live="polite">
+            </p>
+
             <div class="table-wrapper">
 
                 <table class="scan-table">
@@ -101,16 +199,17 @@
                         <tr>
                             <th>Scan ID</th>
                             <th>Date</th>
-                            <th>Disease</th>
+                            <th>Prediction</th>
                             <th>Confidence</th>
                             <th>Image</th>
+                            <th>Report</th>
                         </tr>
                     </thead>
 
                     <tbody id="recentScansBody">
 
                         <tr>
-                            <td colspan="5" class="empty-state">
+                            <td colspan="6" class="empty-state">
                                 Your recent scans will appear here.
                             </td>
                         </tr>
@@ -120,6 +219,30 @@
                 </table>
 
             </div>
+
+
+            <div class="scan-pagination">
+
+                <button id="previousScanPage"
+                        class="secondary-btn"
+                        type="button"
+                        disabled>
+                    Previous
+                </button>
+
+                <span id="scanPageSummary">
+                    Page --
+                </span>
+
+                <button id="nextScanPage"
+                        class="secondary-btn"
+                        type="button"
+                        disabled>
+                    Next
+                </button>
+
+            </div>
+
 
         </section>
 
@@ -145,7 +268,7 @@
     </footer>
 
     <script src="js/api.js" defer></script>
-    <script src="js/dashboard.js" defer></script>
+    <script src="js/dashboard.js?v=4" defer></script>
 
 </body>
 

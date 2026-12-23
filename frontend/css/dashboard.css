@@ -224,3 +224,244 @@
         padding: 20px;
     }
 }
+
+
+
+/* Advanced dashboard statistics */
+
+.stats-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.stat-card {
+    min-width: 0;
+    padding: 22px;
+}
+
+.stat-card h2 {
+    font-size: clamp(24px, 2.7vw, 34px);
+    font-variant-numeric: tabular-nums;
+}
+
+.disease-stat h2 {
+    color: #a65d17;
+}
+
+.statistics-status {
+    color: #607466;
+    margin-bottom: 15px;
+}
+
+.statistics-status[hidden] {
+    display: none;
+}
+
+.activity-section {
+    padding: 26px;
+    background: #fff;
+    border: 1px solid #e0ebe1;
+    border-radius: 14px;
+    margin-bottom: 24px;
+}
+
+.activity-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+}
+
+.activity-heading h2 {
+    color: #173c25;
+    font-size: 23px;
+    margin-bottom: 6px;
+}
+
+.activity-heading p {
+    color: #607466;
+    font-size: 14px;
+}
+
+#weeklyScanTotal {
+    color: #246432;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.activity-chart {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    list-style: none;
+    margin: 26px 0 0;
+    padding: 0;
+    gap: 10px;
+}
+
+.activity-chart li {
+    text-align: center;
+    min-width: 0;
+}
+
+.activity-count {
+    display: block;
+    color: #246432;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+.activity-track {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    height: 132px;
+    border-bottom: 1px solid #c9dbcb;
+}
+
+.activity-bar {
+    width: 64%;
+    max-width: 46px;
+    background: #39844b;
+    border-radius: 7px 7px 0 0;
+}
+
+.activity-date {
+    display: block;
+    margin-top: 10px;
+    font-size: 12px;
+    color: #52665a;
+}
+
+.activity-note {
+    color: #607466;
+    margin: 20px 0 0;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+@media (max-width: 1100px) {
+
+    .stats-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+
+    .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .activity-section {
+        padding: 20px;
+    }
+}
+
+@media (max-width: 480px) {
+
+    .stat-card {
+        padding: 16px;
+    }
+
+    .stat-card p {
+        font-size: 13px;
+    }
+
+    .activity-section {
+        padding: 16px 12px;
+    }
+
+    .activity-chart {
+        gap: 4px;
+    }
+
+    .activity-date {
+        font-size: 10px;
+    }
+}
+
+@media (max-width: 350px) {
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+
+/* Scan search and pagination */
+
+.scan-search-form {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 22px;
+}
+
+.scan-search-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    color: #52665a;
+    font-size: 13px;
+    flex: 1 1 140px;
+}
+
+.scan-search-form label:first-child {
+    flex: 2 1 240px;
+}
+
+.scan-search-form input,
+.scan-search-form select {
+    width: 100%;
+    min-height: 42px;
+    padding: 9px 12px;
+    box-sizing: border-box;
+    border: 1px solid #cfddd0;
+    border-radius: 8px;
+    background: #fff;
+    color: #253b29;
+    font: inherit;
+}
+
+.secondary-btn {
+    border: 1px solid #cfddd0;
+    border-radius: 8px;
+    padding: 11px 16px;
+    background: white;
+    color: #246432;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.secondary-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.scan-search-summary {
+    color: #607466;
+    margin: 16px 0 0;
+    font-size: 13px;
+}
+
+.scan-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 20px;
+    font-size: 13px;
+    color: #52665a;
+}
+
+@media (max-width: 768px) {
+
+    .scan-pagination {
+        justify-content: center;
+    }
+}

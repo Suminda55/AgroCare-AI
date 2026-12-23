@@ -166,3 +166,293 @@ def get_scan_details(scan_id, user_id):
         "success": True,
         "scan": scan
     }
+
+
+def get_scan_statistics(user_id):
+
+    from models.scan_model import (
+        get_scan_statistics_by_user
+    )
+
+    from services.recommendation_service import (
+        get_supported_classes
+    )
+
+    user_id = validate_user_id(user_id)
+
+    if user_id is None:
+
+        return {
+            "success": False,
+            "message": "Invalid user ID"
+        }
+
+    supported = set(get_supported_classes())
+
+    data = get_scan_statistics_by_user(user_id)
+
+    total = 0
+    healthy = 0
+    disease = 0
+    unclassified = 0
+
+    confidence_sum = 0.0
+    confidence_count = 0
+
+    for row in data["groups"]:
+
+        count = int(row["scan_count"])
+
+        total += count
+
+        label = row["class_key"]
+
+        if isinstance(label, (bytes, bytearray)):
+
+            label = label.decode(
+                "utf-8",
+                errors="replace"
+            )
+
+        if label not in supported:
+
+            unclassified += count
+            continue
+
+        if label.endswith("___healthy"):
+
+            healthy += count
+
+        else:
+
+            disease += count
+
+        confidence_sum += float(
+            row["confidence_sum"] or 0
+        )
+
+        confidence_count += int(
+            row["confidence_count"]
+        )
+
+    average = (
+        round(confidence_sum / confidence_count, 2)
+        if confidence_count
+        else None
+    )
+
+    return {
+        "success": True,
+        "statistics": {
+            "total_scans": total,
+            "healthy_predictions": healthy,
+            "disease_predictions": disease,
+            "unclassified_scans": unclassified,
+            "average_confidence": average,
+            "confidence_sample_count": confidence_count,
+            "daily_activity": data["activity"]
+        }
+    }
+
+
+
+def search_scan_history(
+    user_id,
+    search="",
+    status="all",
+    page=1,
+    page_size=20
+):
+
+    from models.scan_model import search_scans_by_user
+
+    from services.recommendation_service import (
+        get_supported_classes,
+        get_recommendation
+    )
+
+    user_id = validate_user_id(user_id)
+
+    if user_id is None:
+        raise ValueError("Invalid user ID.")
+
+    if status not in {
+        "all", "healthy", "disease", "unclassified"
+    }:
+        raise ValueError("Invalid status filter.")
+
+    if not isinstance(search, str):
+        raise ValueError("Invalid search value.")
+
+    search = search.strip()
+
+    if (
+        len(search) > 80
+        or len(search.replace("_", " ").split()) > 8
+    ):
+        raise ValueError("Search query is too long.")
+
+    if not 1 <= page <= 10000:
+        raise ValueError("Invalid page number.")
+
+    if not 1 <= page_size <= 50:
+        raise ValueError("Invalid page size.")
+
+    supported = set(get_supported_classes())
+
+    healthy_labels = sorted(
+        label for label in supported
+        if label.endswith("___healthy")
+    )
+
+    disease_labels = sorted(
+        supported - set(healthy_labels)
+    )
+
+    scans, total = search_scans_by_user(
+        user_id,
+        search,
+        status,
+        page,
+        page_size,
+        healthy_labels,
+        disease_labels
+    )
+
+    for scan in scans:
+
+        label = scan["disease_name"]
+
+        if label in supported:
+
+            recommendation = get_recommendation(label)
+
+            scan["display_name"] = (
+                recommendation["crop"] + " - "
+                + recommendation["display_name"]
+            )
+
+            scan["prediction_status"] = (
+                "healthy"
+                if label.endswith("___healthy")
+                else "disease"
+            )
+
+            confidence = scan["confidence"]
+
+            if confidence is not None:
+
+                confidence = float(confidence)
+
+                if (
+                    not math.isfinite(confidence)
+                    or not 0 <= confidence <= 100
+                ):
+                    confidence = None
+
+            scan["confidence"] = confidence
+
+        else:
+
+            scan["prediction_status"] = "unclassified"
+
+            scan["display_name"] = (
+                label or "Not analyzed yet"
+            )
+
+            scan["confidence"] = None
+
+        if scan["scan_date"] is not None:
+
+            scan["scan_date"] = (
+                scan["scan_date"].isoformat()
+            )
+
+    return {
+        "success": True,
+        "scans": scans,
+        "pagination": {
+            "page": page,
+            "page_size": page_size,
+            "total_count": total,
+            "total_pages": (
+                (total + page_size - 1) // page_size
+            )
+        }
+    }
+
+
+
+def get_scan_report(scan_id, user_id):
+
+    from services.recommendation_service import (
+        get_recommendation,
+        get_supported_classes
+    )
+
+    result = get_scan_details(scan_id, user_id)
+
+    if not result["success"]:
+
+        return {
+            "success": False,
+            "message": "Scan not found"
+        }
+
+    scan = result["scan"]
+
+    label = scan["disease_name"]
+
+    supported = set(get_supported_classes())
+
+    recommendation = None
+
+    confidence = None
+
+    status = "unclassified"
+
+    display_name = label or "Not analyzed yet"
+
+    if label in supported:
+
+        recommendation = get_recommendation(label)
+
+        status = (
+            "healthy"
+            if label.endswith("___healthy")
+            else "disease"
+        )
+
+        display_name = (
+            recommendation["crop"]
+            + " - "
+            + recommendation["display_name"]
+        )
+
+        value = scan["confidence"]
+
+        if (
+            value is not None
+            and math.isfinite(value)
+            and 0 <= value <= 100
+        ):
+
+            confidence = value
+
+    return {
+        "success": True,
+        "report": {
+            "scan_id": scan["scan_id"],
+            "scan_date": scan["scan_date"],
+            "class_name": label,
+            "display_name": display_name,
+            "prediction_status": status,
+            "confidence": confidence,
+            "image_url": (
+                f'/api/scans/{scan["scan_id"]}/image'
+            ),
+            "recommendation": recommendation,
+            "guidance_type": "current_knowledge_base",
+            "inference_repeated": False
+        }
+    }
