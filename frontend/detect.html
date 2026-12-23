@@ -42,12 +42,48 @@
             Detect Disease
         </button>
 
-        <p id="result"></p>
+        <p id="result" role="status" aria-live="polite"></p>
+
+        <section id="predictionCard"
+                class="prediction-card"
+                hidden
+                aria-label="AI detection result">
+
+            <div class="prediction-heading">
+                <span class="prediction-label">AI Assessment</span>
+                <h2 id="predictedDisease"></h2>
+                <p id="predictedCrop"></p>
+            </div>
+
+            <div class="confidence-heading">
+                <span>Model confidence</span>
+                <strong id="confidenceValue"></strong>
+            </div>
+
+            <progress id="confidenceBar"
+                    max="100"
+                    value="0"
+                    aria-label="Model confidence">
+            </progress>
+
+            <h3>Top 3 predictions</h3>
+
+            <ul id="topPredictions"
+                class="prediction-list">
+            </ul>
+
+            <p class="prediction-note">
+                AI predictions may be inaccurate, especially for
+                unfamiliar images or field conditions. Confirm
+                the disease before choosing a treatment.
+            </p>
+
+        </section>
 
     </section>
 
-    <script src="js/api.js"></script>
-    <script src="js/upload.js"></script>
+    <script src="js/api.js?v=4"></script>
+    <script src="js/upload.js?v=4"></script>
 
 </body>
 </html>

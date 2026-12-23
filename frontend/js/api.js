@@ -8,19 +8,32 @@ async function detectPlantDisease(file) {
     formData.append("image", file);
 
     const response = await fetch(
-        API_URL + "/api/detect",
+        `${API_URL}/api/detect`,
         {
             method: "POST",
-            body: formData
+            body: formData,
+            credentials: "include"
         }
     );
 
+    const contentType = (
+        response.headers.get("content-type") || ""
+    );
+
+    if (!contentType.includes("application/json")) {
+
+        throw new Error(
+            `Unexpected server response (${response.status})`
+        );
+    }
+
     const data = await response.json();
 
-    if (!response.ok) {
+    if (!response.ok || data.success === false) {
 
-        throw new Error(data.message);
-
+        throw new Error(
+            data.message || "Disease detection failed"
+        );
     }
 
     return data;
