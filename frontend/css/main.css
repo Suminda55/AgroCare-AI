@@ -6,7 +6,7 @@
 
 body {
     font-family: Arial, sans-serif;
-    background-color: #f4f8f3;
+    background-color: #f4f7f1;
     color: #243528;
 }
 
@@ -30,4 +30,19 @@ footer {
     padding: 20px;
     background-color: #173c25;
     color: white;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid #2e7d32;
+    outline-offset: 3px;
+}
+
+button:disabled,
+.btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
 }

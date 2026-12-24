@@ -11,11 +11,12 @@
     <link rel="stylesheet" href="css/main.css">
     <link rel="stylesheet" href="css/navbar.css">
     <link rel="stylesheet" href="css/profile.css">
+    <link rel="stylesheet" href="css/password-ui.css">
 
 </head>
 <body>
 
-    <nav>
+    <nav aria-label="Main navigation">
         <div class="brand">
             <a href="index.html">AgroCare AI</a>
         </div>
@@ -119,38 +120,84 @@
                             Current password
                         </label>
 
-                        <input type="password"
-                               id="currentPassword"
-                               maxlength="128"
-                               autocomplete="current-password"
-                               required>
+                        <div class="password-field">
+                            <input type="password"
+                                   id="currentPassword"
+                                   name="current_password"
+                                   maxlength="256"
+                                   autocomplete="current-password"
+                                   required>
+
+                            <button type="button"
+                                    class="password-toggle"
+                                    data-password-toggle="currentPassword"
+                                    data-password-label="current password"
+                                    aria-controls="currentPassword"
+                                    aria-label="Show current password"
+                                    aria-pressed="false">Show</button>
+                        </div>
 
                         <label for="newPassword">
                             New password
                         </label>
 
-                        <input type="password"
-                               id="newPassword"
-                               minlength="15"
-                               maxlength="128"
-                               autocomplete="new-password"
-                               required>
+                        <div class="password-field">
+                            <input type="password"
+                                   id="newPassword"
+                                   name="new_password"
+                                   maxlength="256"
+                                   autocomplete="new-password"
+                                   required>
+
+                            <button type="button"
+                                    class="password-toggle"
+                                    data-password-toggle="newPassword"
+                                    data-password-label="new password"
+                                    aria-controls="newPassword"
+                                    aria-label="Show new password"
+                                    aria-pressed="false">Show</button>
+                        </div>
+
+                        <div class="password-guide"
+                             data-password-guide="newPassword">
+                            <p class="password-length"
+                               role="status"
+                               aria-live="polite">
+                                0 / 15 minimum characters
+                            </p>
+                            <p class="password-advice">
+                                Try a few unrelated words you can remember.
+                                Spaces are allowed. Avoid using passwords
+                                from other accounts.
+                            </p>
+                        </div>
 
                         <label for="confirmNewPassword">
                             Confirm new password
                         </label>
 
-                        <input type="password"
-                               id="confirmNewPassword"
-                               minlength="15"
-                               maxlength="128"
-                               autocomplete="new-password"
-                               required>
+                        <div class="password-field">
+                            <input type="password"
+                                   id="confirmNewPassword"
+                                   name="confirm_password"
+                                   maxlength="256"
+                                   autocomplete="new-password"
+                                   required>
+
+                            <button type="button"
+                                    class="password-toggle"
+                                    data-password-toggle="confirmNewPassword"
+                                    data-password-label="confirm new password"
+                                    aria-controls="confirmNewPassword"
+                                    aria-label="Show confirm new password"
+                                    aria-pressed="false">Show</button>
+                        </div>
 
                         <p class="profile-hint">
                             Use 15 to 128 characters.
                             Changing your password will require
-                            signing in again.
+                            signing in again. Other existing
+                            sessions will also be invalidated.
                         </p>
 
                         <button class="btn" type="submit">
@@ -188,7 +235,8 @@
 
     </main>
 
-    <script src="js/profile.js" defer></script>
+    <script src="js/password-ui.js" defer></script>
+    <script src="js/profile.js?v=2" defer></script>
 
 </body>
 </html>

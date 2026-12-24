@@ -12,21 +12,25 @@
     <link rel="stylesheet" href="css/main.css">
     <link rel="stylesheet" href="css/navbar.css">
     <link rel="stylesheet" href="css/auth.css">
+    <link rel="stylesheet" href="css/password-ui.css">
 
 </head>
 
 <body>
 
-    <nav>
-
-        <h2>AgroCare AI</h2>
+    <nav aria-label="Main navigation">
+        <div class="brand">
+            <a href="index.html">AgroCare AI</a>
+        </div>
 
         <ul>
             <li><a href="index.html">Home</a></li>
             <li><a href="detect.html">Detect Disease</a></li>
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="profile.html">Profile</a></li>
             <li><a href="login.html">Login</a></li>
+            <li><a href="register.html" aria-current="page">Register</a></li>
         </ul>
-
     </nav>
 
     <section class="auth-container">
@@ -43,6 +47,8 @@
 
             <input type="text"
                    id="fullName"
+                   name="full_name"
+                   autocomplete="name"
                    placeholder="Enter your full name"
                    maxlength="100"
                    required>
@@ -51,27 +57,67 @@
 
             <input type="email"
                    id="email"
+                   name="email"
+                   autocomplete="username"
                    placeholder="Enter your email"
                    maxlength="255"
                    required>
 
             <label for="password">Password</label>
 
-            <input type="password"
-                   id="password"
-                   placeholder="Create a password (15+ characters)"
-                   minlength="15"
-                   maxlength="128"
-                   required>
+            <div class="password-field">
+                <input type="password"
+                       id="password"
+                       name="password"
+                       placeholder="Create a password"
+                       autocomplete="new-password"
+                       maxlength="256"
+                       required>
+
+                <button type="button"
+                        class="password-toggle"
+                        data-password-toggle="password"
+                        data-password-label="password"
+                        aria-label="Show password"
+                        aria-controls="password"
+                        aria-pressed="false">Show</button>
+            </div>
+
+
+            <div class="password-guide"
+                 data-password-guide="password">
+                <p class="password-length" role="status"
+                   aria-live="polite">
+                    0 / 15 minimum characters
+                </p>
+                <p class="password-advice">
+                    Use a few unrelated words you can remember.
+                    Spaces are allowed. Avoid personal information
+                    and passwords used elsewhere.
+                </p>
+            </div>
 
             <label for="confirmPassword">
                 Confirm Password
             </label>
 
-            <input type="password"
-                   id="confirmPassword"
-                   placeholder="Confirm your password"
-                   required>
+            <div class="password-field">
+                <input type="password"
+                       id="confirmPassword"
+                       name="confirmPassword"
+                       placeholder="Confirm your password"
+                       autocomplete="new-password"
+                       maxlength="256"
+                       required>
+
+                <button type="button"
+                        class="password-toggle"
+                        data-password-toggle="confirmPassword"
+                        data-password-label="confirm password"
+                        aria-label="Show confirm password"
+                        aria-controls="confirmPassword"
+                        aria-pressed="false">Show</button>
+            </div>
 
             <button type="submit" class="btn">
                 Register
@@ -92,7 +138,8 @@
     </section>
 
     <script src="js/api.js"></script>
-    <script src="js/auth.js?v=2"></script>
+    <script src="js/password-ui.js"></script>
+    <script src="js/auth.js?v=3"></script>
 
 </body>
 

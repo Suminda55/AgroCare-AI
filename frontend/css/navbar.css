@@ -3,23 +3,69 @@ nav {
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: 20px;
+    gap: 14px 24px;
     background-color: #173c25;
-    padding: 20px 5%;
+    padding: 16px 5%;
     color: white;
+}
+
+nav .brand a {
+    font-size: 20px;
+    font-weight: 700;
+    white-space: nowrap;
 }
 
 nav ul {
     display: flex;
-    gap: 20px;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
     list-style: none;
+    min-width: 0;
 }
 
 nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 8px 10px;
     color: white;
     text-decoration: none;
+    border-radius: 7px;
 }
 
-nav a:hover {
-    color: #a5d6a7;
+nav .brand a {
+    padding-left: 0;
+}
+
+nav ul a:hover,
+nav ul a[aria-current="page"] {
+    background-color: rgba(255, 255, 255, 0.12);
+    color: white;
+}
+
+nav a:focus-visible {
+    outline: 2px solid #c8e6c9;
+    outline-offset: 2px;
+}
+
+@media screen and (max-width: 600px) {
+    nav {
+        padding: 12px 5%;
+        gap: 5px;
+    }
+
+    nav .brand {
+        width: 100%;
+    }
+
+    nav ul {
+        width: 100%;
+        gap: 2px 5px;
+    }
+
+    nav ul a {
+        font-size: 14px;
+        padding: 8px;
+    }
 }

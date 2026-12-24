@@ -12,21 +12,25 @@
     <link rel="stylesheet" href="css/main.css">
     <link rel="stylesheet" href="css/navbar.css">
     <link rel="stylesheet" href="css/auth.css">
+    <link rel="stylesheet" href="css/password-ui.css">
 
 </head>
 
 <body>
 
-    <nav>
-
-        <h2>AgroCare AI</h2>
+    <nav aria-label="Main navigation">
+        <div class="brand">
+            <a href="index.html">AgroCare AI</a>
+        </div>
 
         <ul>
             <li><a href="index.html">Home</a></li>
             <li><a href="detect.html">Detect Disease</a></li>
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="profile.html">Profile</a></li>
+            <li><a href="login.html" aria-current="page">Login</a></li>
             <li><a href="register.html">Register</a></li>
         </ul>
-
     </nav>
 
     <section class="auth-container">
@@ -43,17 +47,30 @@
 
             <input type="email"
                    id="email"
+                   name="email"
                    placeholder="Enter your email"
-                   autocomplete="email"
+                   autocomplete="username"
                    required>
 
             <label for="password">Password</label>
 
-            <input type="password"
-                   id="password"
-                   placeholder="Enter your password"
-                   autocomplete="current-password"
-                   required>
+            <div class="password-field">
+                <input type="password"
+                       id="password"
+                       name="password"
+                       placeholder="Enter your password"
+                       autocomplete="current-password"
+                       maxlength="256"
+                       required>
+
+                <button type="button"
+                        class="password-toggle"
+                        data-password-toggle="password"
+                        data-password-label="password"
+                        aria-label="Show password"
+                        aria-controls="password"
+                        aria-pressed="false">Show</button>
+            </div>
 
             <button type="submit" class="btn">
                 Login
@@ -74,7 +91,8 @@
     </section>
 
     <script src="js/api.js"></script>
-    <script src="js/auth.js?v=2"></script>
+    <script src="js/password-ui.js"></script>
+    <script src="js/auth.js?v=3"></script>
 
 </body>
 </html>

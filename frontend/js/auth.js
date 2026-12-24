@@ -1,136 +1,164 @@
 async function authRequest(endpoint, userData) {
+    let response;
 
-    const response = await fetch(API_URL + endpoint, {
+    try {
+        response = await fetch(API_URL + endpoint, {
+            method: "POST",
 
-        method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
 
-        headers: {
-            "Content-Type": "application/json"
-        },
+            credentials: "same-origin",
+            cache: "no-store",
+            redirect: "error",
+            body: JSON.stringify(userData)
+        });
+    } catch (_) {
+        throw new Error("Unable to connect to AgroCare AI.");
+    }
 
-        credentials: "same-origin",
+    let data;
 
-        body: JSON.stringify(userData)
+    try {
+        data = await response.json();
+    } catch (_) {
+        throw new Error("Invalid server response.");
+    }
 
-    });
+    if (!response.ok || data?.success !== true) {
+        const message = data?.message;
 
-    const data = await response.json();
-
-    if (!response.ok) {
-
-        throw new Error(data.message);
-
+        throw new Error(
+            typeof message === "string" && message.length <= 200
+                ? message
+                : "Authentication request failed."
+        );
     }
 
     return data;
 }
-function showMessage(message, type) {
 
+function showMessage(message, type) {
     const messageBox = document.getElementById("message");
 
     messageBox.textContent = message;
-
     messageBox.className = type;
-
 }
+
+function setAuthBusy(form, busy) {
+    form.dataset.busy = String(busy);
+    form.setAttribute("aria-busy", String(busy));
+
+    if (busy) {
+        window.AgroCarePasswordUI?.resetForm(form);
+    }
+
+    for (const button of form.querySelectorAll("button")) {
+        button.disabled = busy;
+    }
+
+    for (const input of form.querySelectorAll("input")) {
+        input.readOnly = busy;
+    }
+}
+
 const registerForm = document.getElementById("registerForm");
 
 if (registerForm) {
-
-    registerForm.addEventListener("submit", async function (event) {
-
+    registerForm.addEventListener("submit", async (event) => {
         event.preventDefault();
 
-        const fullName = document.getElementById("fullName").value;
-
-        const email = document.getElementById("email").value;
-
-        const password = document.getElementById("password").value;
-
-        const confirmPassword =
-            document.getElementById("confirmPassword").value;
-
-        if (password !== confirmPassword) {
-
-            showMessage("Passwords do not match", "error");
-
+        if (registerForm.dataset.busy === "true") {
             return;
-
         }
 
-        const button = registerForm.querySelector("button");
-        button.disabled = true;
+        const fullName = document.getElementById("fullName").value;
+        const email = document.getElementById("email").value;
+        const password = document.getElementById("password").value;
+        const confirmation =
+            document.getElementById("confirmPassword").value;
+
+        const length = Array.from(password).length;
+
+        if (length < 15 || length > 128) {
+            showMessage(
+                "Use 15 to 128 characters.",
+                "error"
+            );
+
+            return;
+        }
+
+        if (password !== confirmation) {
+            showMessage("Passwords do not match", "error");
+            return;
+        }
+
+        setAuthBusy(registerForm, true);
 
         try {
-
-            const data = await authRequest("/api/register", {
-
+            await authRequest("/api/register", {
                 full_name: fullName,
-
                 email: email,
-
                 password: password
-
             });
-
-            showMessage(data.message, "success");
 
             registerForm.reset();
 
-        } catch (error) {
+            window.AgroCarePasswordUI?.resetForm(registerForm);
 
+            showMessage(
+                "Account created. You can now sign in.",
+                "success"
+            );
+
+        } catch (error) {
+            window.AgroCarePasswordUI?.resetForm(registerForm, true);
             showMessage(error.message, "error");
 
         } finally {
-
-            button.disabled = false;
-
+            setAuthBusy(registerForm, false);
         }
-
     });
-
 }
+
 const loginForm = document.getElementById("loginForm");
 
 if (loginForm) {
-
-    loginForm.addEventListener("submit", async function (event) {
-
+    loginForm.addEventListener("submit", async (event) => {
         event.preventDefault();
 
+        if (loginForm.dataset.busy === "true") {
+            return;
+        }
+
         const email = document.getElementById("email").value;
-
         const password = document.getElementById("password").value;
+        const length = Array.from(password).length;
 
-        const button = loginForm.querySelector("button");
-        button.disabled = true;
+        if (length === 0 || length > 128) {
+            showMessage("Enter a valid password.", "error");
+            return;
+        }
+
+        setAuthBusy(loginForm, true);
 
         try {
-
-            const data = await authRequest("/api/login", {
-
+            await authRequest("/api/login", {
                 email: email,
-
                 password: password
-
             });
 
-            showMessage(data.message, "success");
-
-            loginForm.reset();
+            showMessage("Login successful.", "success");
 
             window.location.assign("dashboard.html");
 
         } catch (error) {
-
+            window.AgroCarePasswordUI?.resetForm(loginForm, true);
             showMessage(error.message, "error");
 
-        } finally {
-
-            button.disabled = false;
-
+            setAuthBusy(loginForm, false);
         }
-
     });
-
 }
