@@ -1,0 +1,215 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+
+class ApiException implements Exception {
+  final String message;
+  final int? statusCode;
+
+  const ApiException(this.message, [this.statusCode]);
+
+  @override
+  String toString() => message;
+}
+
+class ApiClient {
+  static const _configuredUrl = String.fromEnvironment(
+    'AGROCARE_API_URL',
+    defaultValue: 'http://127.0.0.1:5000',
+  );
+
+  final HttpClient _http = HttpClient()
+    ..connectionTimeout = const Duration(seconds: 15);
+
+  late final Uri _baseUri;
+
+  String? _session;
+
+  ApiClient({String? baseUrl}) {
+    final uri = Uri.parse(baseUrl ?? _configuredUrl);
+
+    final localDebug =
+        kDebugMode && uri.scheme == 'http' && uri.host == '127.0.0.1';
+
+    if ((!localDebug && uri.scheme != 'https') ||
+        uri.host.isEmpty ||
+        uri.userInfo.isNotEmpty ||
+        uri.hasQuery ||
+        uri.hasFragment ||
+        (uri.path.isNotEmpty && uri.path != '/')) {
+      throw const ApiException('Invalid API configuration.');
+    }
+
+    _baseUri = uri;
+  }
+
+  bool get isAuthenticated => _session != null;
+
+  Future<Map<String, dynamic>> _request(
+    String method,
+    String path, {
+    Map<String, dynamic>? body,
+  }) async {
+    HttpClientRequest? activeRequest;
+
+    try {
+      final request = await _http
+          .openUrl(method, _baseUri.resolve(path))
+          .timeout(const Duration(seconds: 20));
+
+      activeRequest = request;
+      request.followRedirects = false;
+
+      request.headers.set(HttpHeaders.acceptHeader, 'application/json');
+
+      if (_session != null) {
+        request.cookies.add(Cookie('session', _session!));
+      }
+
+      if (body != null) {
+        request.headers.contentType = ContentType.json;
+        request.add(utf8.encode(jsonEncode(body)));
+      }
+
+      final response = await request.close().timeout(
+        const Duration(seconds: 30),
+      );
+
+      final status = response.statusCode;
+
+      if (status == 401) {
+        _session = null;
+      }
+
+      if (status >= 200 && status < 300) {
+        for (final cookie in response.cookies) {
+          if (cookie.name != 'session') continue;
+
+          if (cookie.secure && _baseUri.scheme != 'https') {
+            _session = null;
+            continue;
+          }
+
+          final expired =
+              cookie.value.isEmpty ||
+              (cookie.maxAge != null && cookie.maxAge! <= 0) ||
+              (cookie.expires != null &&
+                  cookie.expires!.isBefore(DateTime.now()));
+
+          _session = expired ? null : cookie.value;
+        }
+      }
+
+      final raw = await response
+          .transform(utf8.decoder)
+          .join()
+          .timeout(const Duration(seconds: 30));
+
+      if (status >= 500) {
+        throw ApiException('Server temporarily unavailable.', status);
+      }
+
+      final decoded = jsonDecode(raw);
+
+      if (decoded is! Map<String, dynamic>) {
+        throw const ApiException('Invalid server response.');
+      }
+
+      if (status < 200 || status >= 300 || decoded['success'] != true) {
+        final message = decoded['message'];
+
+        throw ApiException(
+          message is String && message.length <= 200
+              ? message
+              : 'Request failed.',
+          status,
+        );
+      }
+
+      return decoded;
+    } on TimeoutException {
+      activeRequest?.abort();
+      throw const ApiException('Connection timed out.');
+    } on ApiException {
+      rethrow;
+    } on Exception {
+      activeRequest?.abort();
+      throw const ApiException('Unable to connect to AgroCare AI.');
+    }
+  }
+
+  Future<void> register({
+    required String fullName,
+    required String email,
+    required String password,
+  }) async {
+    await _request(
+      'POST',
+      '/api/register',
+      body: {
+        'full_name': fullName.trim(),
+        'email': email.trim(),
+        'password': password,
+      },
+    );
+  }
+
+  Future<Map<String, dynamic>> login({
+    required String email,
+    required String password,
+  }) async {
+    _session = null;
+
+    try {
+      await _request(
+        'POST',
+        '/api/login',
+        body: {'email': email.trim(), 'password': password},
+      );
+
+      if (_session == null) {
+        throw const ApiException('Session was not established.');
+      }
+
+      return await getProfile();
+    } catch (_) {
+      _session = null;
+      rethrow;
+    }
+  }
+
+  Future<Map<String, dynamic>> getProfile() async {
+    if (_session == null) {
+      throw const ApiException('Please login first.', 401);
+    }
+
+    final data = await _request('GET', '/api/profile');
+    final user = data['user'];
+
+    if (user is! Map<String, dynamic> ||
+        user['user_id'] is! int ||
+        user['full_name'] is! String ||
+        user['email'] is! String) {
+      throw const ApiException('Invalid profile response.');
+    }
+
+    return user;
+  }
+
+  Future<void> logout() async {
+    try {
+      if (_session != null) {
+        await _request('POST', '/api/logout');
+      }
+    } finally {
+      _session = null;
+    }
+  }
+
+  void dispose() {
+    _session = null;
+    _http.close(force: true);
+  }
+}
