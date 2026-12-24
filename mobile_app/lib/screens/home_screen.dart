@@ -4,6 +4,7 @@ import '../services/api_client.dart';
 import '../theme/app_theme.dart';
 import 'dashboard_screen.dart';
 import 'detect_screen.dart';
+import 'scan_history_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   final ApiClient api;
@@ -61,6 +62,12 @@ class _HomeScreenState extends State<HomeScreen> {
                 });
               },
             ),
+            ScanHistoryScreen(
+              api: widget.api,
+              onSessionExpired: widget.onSessionExpired,
+              active: _index == 2,
+              revision: _dashboardRevision,
+            ),
             ListView(
               padding: const EdgeInsets.all(24),
               children: [
@@ -110,6 +117,7 @@ class _HomeScreenState extends State<HomeScreen> {
             icon: Icon(Icons.camera_alt_outlined),
             label: 'Detect',
           ),
+          NavigationDestination(icon: Icon(Icons.history), label: 'History'),
           NavigationDestination(
             icon: Icon(Icons.person_outline),
             label: 'Account',

@@ -1,11 +1,14 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data' show BytesBuilder;
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
 import '../models/dashboard_statistics.dart';
+import '../models/scan_history.dart';
+import '../models/scan_report.dart';
 import '../models/disease_detection_result.dart';
 import '../models/selected_leaf_image.dart';
 
@@ -311,6 +314,206 @@ class ApiClient {
         'Invalid analysis response. '
         'Check scan history before trying again.',
       );
+    }
+  }
+
+  Future<ScanHistoryPage> searchScans({
+    String query = '',
+    ScanPredictionFilter filter = ScanPredictionFilter.all,
+    int page = 1,
+    int pageSize = 20,
+  }) async {
+    if (_session == null) {
+      throw const ApiException('Please login first.', 401);
+    }
+
+    final normalized = query.trim();
+
+    final words = normalized
+        .replaceAll('_', ' ')
+        .split(RegExp(r'\s+'))
+        .where((word) => word.isNotEmpty)
+        .length;
+
+    if (normalized.runes.length > 80 || words > 8) {
+      throw const ApiException('Search query is too long.', 400);
+    }
+
+    if (page < 1 || page > 10000 || pageSize < 1 || pageSize > 50) {
+      throw const ApiException('Invalid pagination request.', 400);
+    }
+
+    final path = Uri(
+      path: '/api/scans/search',
+      queryParameters: {
+        'q': normalized,
+        'status': filter.name,
+        'page': page.toString(),
+        'page_size': pageSize.toString(),
+      },
+    ).toString();
+
+    final data = await _request('GET', path);
+
+    try {
+      final result = ScanHistoryPage.fromJson(data);
+
+      if (result.page != page || result.pageSize != pageSize) {
+        throw const FormatException('Unexpected pagination response.');
+      }
+
+      return result;
+    } on FormatException {
+      throw const ApiException('Invalid scan history data.');
+    }
+  }
+
+  Future<ScanReport> getScanReport(int scanId) async {
+    if (_session == null) {
+      throw const ApiException('Please login first.', 401);
+    }
+
+    if (scanId <= 0) {
+      throw const ApiException('Invalid scan ID.', 400);
+    }
+
+    final data = await _request('GET', '/api/scans/$scanId/report');
+
+    final report = data['report'];
+
+    if (report is! Map<String, dynamic>) {
+      throw const ApiException('Invalid scan report response.');
+    }
+
+    try {
+      return ScanReport.fromJson(report, expectedScanId: scanId);
+    } on FormatException {
+      throw const ApiException('Invalid saved scan report.');
+    }
+  }
+
+  Future<SelectedLeafImage> getScanImage(int scanId) async {
+    final sessionAtStart = _session;
+
+    if (sessionAtStart == null) {
+      throw const ApiException('Please login first.', 401);
+    }
+
+    if (scanId <= 0) {
+      throw const ApiException('Invalid scan ID.', 400);
+    }
+
+    final requestEpoch = _sessionEpoch;
+
+    HttpClientRequest? activeRequest;
+    StreamIterator<List<int>>? reader;
+
+    void checkSession() {
+      if (requestEpoch != _sessionEpoch) {
+        throw const ApiException('Session changed. Please try again.', 409);
+      }
+    }
+
+    try {
+      final request = await _http
+          .getUrl(_baseUri.resolve('/api/scans/$scanId/image'))
+          .timeout(const Duration(seconds: 20));
+
+      activeRequest = request;
+      checkSession();
+
+      request.followRedirects = false;
+
+      request.headers.set(HttpHeaders.acceptHeader, 'image/jpeg, image/png');
+
+      request.headers.set(HttpHeaders.cacheControlHeader, 'no-store');
+
+      request.cookies.add(Cookie('session', sessionAtStart));
+
+      final response = await request.close().timeout(
+        const Duration(seconds: 30),
+      );
+
+      final iterator = StreamIterator<List<int>>(response);
+      reader = iterator;
+
+      checkSession();
+
+      if (response.statusCode == 401) {
+        _clearSession();
+
+        throw const ApiException('Please login first.', 401);
+      }
+
+      if (response.statusCode != 200) {
+        throw ApiException('Saved image is unavailable.', response.statusCode);
+      }
+
+      final mimeType = response.headers.contentType?.mimeType;
+
+      if (mimeType != 'image/jpeg' && mimeType != 'image/png') {
+        throw const ApiException('Unsupported saved image format.');
+      }
+
+      if (response.contentLength > SelectedLeafImage.maxBytes) {
+        throw const ApiException('Saved image exceeds the size limit.');
+      }
+
+      final bytes = BytesBuilder(copy: false);
+      final stopwatch = Stopwatch()..start();
+
+      while (true) {
+        final remaining = const Duration(seconds: 30) - stopwatch.elapsed;
+
+        if (remaining <= Duration.zero) {
+          throw TimeoutException('Image download timed out.');
+        }
+
+        final available = await iterator.moveNext().timeout(remaining);
+
+        checkSession();
+
+        if (!available) break;
+
+        final chunk = iterator.current;
+
+        if (bytes.length + chunk.length > SelectedLeafImage.maxBytes) {
+          throw const ApiException('Saved image exceeds the size limit.');
+        }
+
+        bytes.add(chunk);
+      }
+
+      checkSession();
+
+      final image = SelectedLeafImage.fromBytes(bytes.takeBytes());
+
+      if (image.contentType != mimeType) {
+        throw const ApiException('Invalid saved image content.');
+      }
+
+      return image;
+    } on TimeoutException {
+      activeRequest?.abort();
+
+      throw const ApiException('Image download timed out.');
+    } on ApiException {
+      activeRequest?.abort();
+      rethrow;
+    } on FormatException {
+      activeRequest?.abort();
+
+      throw const ApiException('Invalid saved image.');
+    } on Exception {
+      activeRequest?.abort();
+
+      throw const ApiException('Unable to load saved image.');
+    } finally {
+      try {
+        await reader?.cancel();
+      } on Exception {
+        // Do not replace the original request result.
+      }
     }
   }
 

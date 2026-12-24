@@ -5,9 +5,18 @@ import '../models/plant_care_recommendation.dart';
 import '../theme/app_theme.dart';
 
 class PlantCareCard extends StatelessWidget {
-  final DiseaseDetectionResult result;
+  final Map<String, dynamic> recommendation;
+  final String className;
 
-  const PlantCareCard({super.key, required this.result});
+  PlantCareCard({super.key, required DiseaseDetectionResult result})
+    : recommendation = result.recommendation,
+      className = result.diseaseName;
+
+  const PlantCareCard.saved({
+    super.key,
+    required this.recommendation,
+    required this.className,
+  });
 
   Widget _heading(String text) {
     return Text(
@@ -63,8 +72,8 @@ class PlantCareCard extends StatelessWidget {
 
     try {
       care = PlantCareRecommendation.fromJson(
-        result.recommendation,
-        expectedClassName: result.diseaseName,
+        recommendation,
+        expectedClassName: className,
       );
     } on FormatException {
       return const Card(
