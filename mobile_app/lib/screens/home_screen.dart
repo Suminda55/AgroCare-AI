@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../models/account_profile.dart';
 import '../services/api_client.dart';
+import 'account_screen.dart';
 import '../theme/app_theme.dart';
 import 'dashboard_screen.dart';
 import 'detect_screen.dart';
@@ -11,6 +13,8 @@ class HomeScreen extends StatefulWidget {
   final Map<String, dynamic> user;
   final VoidCallback onLogout;
   final VoidCallback onSessionExpired;
+  final ValueChanged<AccountProfile> onProfileUpdated;
+  final ValueChanged<String> onReauthenticationRequired;
   final bool busy;
 
   const HomeScreen({
@@ -19,6 +23,8 @@ class HomeScreen extends StatefulWidget {
     required this.user,
     required this.onLogout,
     required this.onSessionExpired,
+    required this.onProfileUpdated,
+    required this.onReauthenticationRequired,
     required this.busy,
   });
 
@@ -29,6 +35,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _index = 0;
   int _dashboardRevision = 0;
+  bool _accountBusy = false;
 
   @override
   Widget build(BuildContext context) {
@@ -68,44 +75,28 @@ class _HomeScreenState extends State<HomeScreen> {
               active: _index == 2,
               revision: _dashboardRevision,
             ),
-            ListView(
-              padding: const EdgeInsets.all(24),
-              children: [
-                const Icon(
-                  Icons.account_circle_outlined,
-                  color: AppTheme.green,
-                  size: 72,
-                ),
-                const SizedBox(height: 24),
-                const Text(
-                  'My account',
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: AppTheme.forest,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  widget.user['full_name'] as String,
-                  style: const TextStyle(fontSize: 22),
-                ),
-                const SizedBox(height: 8),
-                Text(widget.user['email'] as String),
-                const SizedBox(height: 28),
-                FilledButton(
-                  key: const ValueKey('logout'),
-                  onPressed: widget.busy ? null : widget.onLogout,
-                  child: Text(widget.busy ? 'Signing out...' : 'Sign out'),
-                ),
-              ],
+            AccountScreen(
+              api: widget.api,
+              active: _index == 3,
+              busy: widget.busy,
+              onProfileUpdated: widget.onProfileUpdated,
+              onSessionExpired: widget.onSessionExpired,
+              onReauthenticationRequired: widget.onReauthenticationRequired,
+              onLogout: widget.onLogout,
+              onMutationBusyChanged: (busy) {
+                if (!mounted) return;
+
+                setState(() {
+                  _accountBusy = busy;
+                });
+              },
             ),
           ],
         ),
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
-        onDestinationSelected: widget.busy
+        onDestinationSelected: widget.busy || _accountBusy
             ? null
             : (index) => setState(() => _index = index),
         destinations: const [

@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart' show AutofillHints, TextInput;
 
 import '../services/api_client.dart';
 import '../theme/app_theme.dart';
+import '../widgets/password_length_guide.dart';
 
 class AuthScreen extends StatefulWidget {
   final ApiClient api;
@@ -28,6 +30,7 @@ class _AuthScreenState extends State<AuthScreen> {
 
   bool _register = false;
   bool _visible = false;
+  bool _confirmVisible = false;
   bool _busy = false;
   bool _error = false;
   String? _message;
@@ -48,11 +51,18 @@ class _AuthScreenState extends State<AuthScreen> {
   }
 
   void _clearPasswords() {
+    _visible = false;
+    _confirmVisible = false;
+
     _password.clear();
     _confirm.clear();
   }
 
   void _switchMode() {
+    FocusScope.of(context).unfocus();
+
+    TextInput.finishAutofillContext(shouldSave: false);
+
     setState(() {
       _register = !_register;
       _visible = false;
@@ -68,6 +78,8 @@ class _AuthScreenState extends State<AuthScreen> {
 
     setState(() {
       _busy = true;
+      _visible = false;
+      _confirmVisible = false;
       _message = null;
       _error = false;
     });
@@ -81,6 +93,8 @@ class _AuthScreenState extends State<AuthScreen> {
         );
 
         if (!mounted) return;
+
+        TextInput.finishAutofillContext(shouldSave: true);
 
         setState(() {
           _register = false;
@@ -96,11 +110,15 @@ class _AuthScreenState extends State<AuthScreen> {
 
         if (!mounted) return;
 
+        TextInput.finishAutofillContext(shouldSave: true);
+
         _clearPasswords();
         widget.onAuthenticated(user);
       }
     } on ApiException catch (error) {
       if (!mounted) return;
+
+      TextInput.finishAutofillContext(shouldSave: false);
 
       setState(() {
         _error = true;
@@ -123,7 +141,12 @@ class _AuthScreenState extends State<AuthScreen> {
     bool secret = false,
     bool email = false,
     bool toggle = false,
+    Iterable<String>? autofillHints,
   }) {
+    final isConfirmation = id == 'confirmPassword';
+
+    final visible = isConfirmation ? _confirmVisible : _visible;
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: TextFormField(
@@ -131,7 +154,8 @@ class _AuthScreenState extends State<AuthScreen> {
         controller: controller,
         enabled: !_busy,
         validator: validator,
-        obscureText: secret && !_visible,
+        obscureText: secret && !visible,
+        autofillHints: autofillHints,
         autocorrect: !secret && !email,
         enableSuggestions: !secret,
         keyboardType: email ? TextInputType.emailAddress : TextInputType.text,
@@ -140,13 +164,21 @@ class _AuthScreenState extends State<AuthScreen> {
           prefixIcon: Icon(icon),
           suffixIcon: toggle
               ? IconButton(
-                  tooltip: _visible ? 'Hide password' : 'Show password',
+                  tooltip: visible
+                      ? 'Hide ${label.toLowerCase()}'
+                      : 'Show ${label.toLowerCase()}',
                   onPressed: _busy
                       ? null
-                      : () => setState(() => _visible = !_visible),
-                  icon: Icon(
-                    _visible ? Icons.visibility_off : Icons.visibility,
-                  ),
+                      : () {
+                          setState(() {
+                            if (isConfirmation) {
+                              _confirmVisible = !_confirmVisible;
+                            } else {
+                              _visible = !_visible;
+                            }
+                          });
+                        },
+                  icon: Icon(visible ? Icons.visibility_off : Icons.visibility),
                 )
               : null,
         ),
@@ -206,115 +238,143 @@ class _AuthScreenState extends State<AuthScreen> {
                     ),
                     child: Form(
                       key: _form,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Text(
-                            _register ? 'Create your account' : 'Welcome back',
-                            style: const TextStyle(
-                              fontSize: 24,
-                              fontWeight: FontWeight.bold,
-                              color: AppTheme.forest,
+                      child: AutofillGroup(
+                        onDisposeAction: AutofillContextAction.cancel,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text(
+                              _register
+                                  ? 'Create your account'
+                                  : 'Welcome back',
+                              style: const TextStyle(
+                                fontSize: 24,
+                                fontWeight: FontWeight.bold,
+                                color: AppTheme.forest,
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 24),
-                          if (_register)
-                            _field(
-                              id: 'fullName',
-                              label: 'Full name',
-                              controller: _name,
-                              icon: Icons.person_outline,
-                              validator: (value) {
-                                final name = value?.trim() ?? '';
+                            const SizedBox(height: 24),
+                            if (_register)
+                              _field(
+                                id: 'fullName',
+                                label: 'Full name',
+                                controller: _name,
+                                icon: Icons.person_outline,
+                                validator: (value) {
+                                  final name = value?.trim() ?? '';
 
-                                return name.isEmpty || name.runes.length > 100
-                                    ? 'Enter a valid full name'
+                                  return name.isEmpty || name.runes.length > 100
+                                      ? 'Enter a valid full name'
+                                      : null;
+                                },
+                              ),
+                            _field(
+                              id: 'email',
+                              label: 'Email address',
+                              controller: _email,
+                              icon: Icons.email_outlined,
+                              email: true,
+                              autofillHints: _register
+                                  ? const [
+                                      AutofillHints.newUsername,
+                                      AutofillHints.email,
+                                    ]
+                                  : const [
+                                      AutofillHints.username,
+                                      AutofillHints.email,
+                                    ],
+                              validator: (value) {
+                                final email = value?.trim() ?? '';
+
+                                return !email.contains('@') ||
+                                        email.length > 255
+                                    ? 'Enter a valid email'
                                     : null;
                               },
                             ),
-                          _field(
-                            id: 'email',
-                            label: 'Email address',
-                            controller: _email,
-                            icon: Icons.email_outlined,
-                            email: true,
-                            validator: (value) {
-                              final email = value?.trim() ?? '';
-
-                              return !email.contains('@') || email.length > 255
-                                  ? 'Enter a valid email'
-                                  : null;
-                            },
-                          ),
-                          _field(
-                            id: 'password',
-                            label: 'Password',
-                            controller: _password,
-                            icon: Icons.lock_outline,
-                            secret: true,
-                            toggle: true,
-                            validator: (value) {
-                              final length = (value ?? '').runes.length;
-
-                              if (_register && (length < 15 || length > 128)) {
-                                return 'Use 15 to 128 characters';
-                              }
-
-                              if (!_register && (length == 0 || length > 128)) {
-                                return 'Enter your password';
-                              }
-
-                              return null;
-                            },
-                          ),
-                          if (_register)
                             _field(
-                              id: 'confirmPassword',
-                              label: 'Confirm password',
-                              controller: _confirm,
+                              id: 'password',
+                              label: 'Password',
+                              controller: _password,
                               icon: Icons.lock_outline,
                               secret: true,
-                              validator: (value) => value != _password.text
-                                  ? 'Passwords do not match'
-                                  : null,
+                              toggle: true,
+                              autofillHints: _register
+                                  ? const [AutofillHints.newPassword]
+                                  : const [AutofillHints.password],
+                              validator: (value) {
+                                final length = (value ?? '').runes.length;
+
+                                if (_register &&
+                                    (length < 15 || length > 128)) {
+                                  return 'Use 15 to 128 characters';
+                                }
+
+                                if (!_register &&
+                                    (length == 0 || length > 128)) {
+                                  return 'Enter your password';
+                                }
+
+                                return null;
+                              },
                             ),
-                          FilledButton(
-                            key: const ValueKey('authSubmit'),
-                            onPressed: _busy ? null : _submit,
-                            child: _busy
-                                ? const SizedBox(
-                                    width: 22,
-                                    height: 22,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
+                            if (_register) ...[
+                              PasswordLengthGuide(controller: _password),
+                              const SizedBox(height: 16),
+                            ],
+                            if (_register)
+                              _field(
+                                id: 'confirmPassword',
+                                label: 'Confirm password',
+                                controller: _confirm,
+                                icon: Icons.lock_outline,
+                                secret: true,
+                                toggle: true,
+                                autofillHints: const [
+                                  AutofillHints.newPassword,
+                                ],
+                                validator: (value) => value != _password.text
+                                    ? 'Passwords do not match'
+                                    : null,
+                              ),
+                            FilledButton(
+                              key: const ValueKey('authSubmit'),
+                              onPressed: _busy ? null : _submit,
+                              child: _busy
+                                  ? const SizedBox(
+                                      width: 22,
+                                      height: 22,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                      ),
+                                    )
+                                  : Text(
+                                      _register ? 'Create account' : 'Sign in',
                                     ),
-                                  )
-                                : Text(
-                                    _register ? 'Create account' : 'Sign in',
-                                  ),
-                          ),
-                          if (_message != null) ...[
-                            const SizedBox(height: 14),
-                            Text(
-                              _message!,
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                color: _error
-                                    ? Colors.red.shade700
-                                    : AppTheme.green,
+                            ),
+                            if (_message != null) ...[
+                              const SizedBox(height: 14),
+                              Text(
+                                _message!,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  color: _error
+                                      ? Colors.red.shade700
+                                      : AppTheme.green,
+                                ),
+                              ),
+                            ],
+                            TextButton(
+                              key: const ValueKey('switchMode'),
+                              onPressed: _busy ? null : _switchMode,
+                              child: Text(
+                                _register
+                                    ? 'Already have an account? Sign in'
+                                    : 'New to AgroCare AI? Register',
                               ),
                             ),
                           ],
-                          TextButton(
-                            key: const ValueKey('switchMode'),
-                            onPressed: _busy ? null : _switchMode,
-                            child: Text(
-                              _register
-                                  ? 'Already have an account? Sign in'
-                                  : 'New to AgroCare AI? Register',
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
                     ),
                   ),

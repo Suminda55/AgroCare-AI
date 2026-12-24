@@ -6,6 +6,7 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
+import '../models/account_profile.dart';
 import '../models/dashboard_statistics.dart';
 import '../models/scan_history.dart';
 import '../models/scan_report.dart';
@@ -36,8 +37,13 @@ class ApiClient {
   String? _session;
   int _sessionEpoch = 0;
 
+  int? _accountUserId;
+  int? _accountOperationEpoch;
+
   void _clearSession() {
     _session = null;
+    _accountUserId = null;
+    _accountOperationEpoch = null;
     _sessionEpoch++;
   }
 
@@ -66,6 +72,9 @@ class ApiClient {
     String path, {
     Map<String, dynamic>? body,
     SelectedLeafImage? image,
+    String? csrfToken,
+    bool clearSessionOnNotFound = false,
+    bool passwordChange = false,
     Duration responseTimeout = const Duration(seconds: 30),
   }) async {
     HttpClientRequest? activeRequest;
@@ -87,6 +96,10 @@ class ApiClient {
       request.followRedirects = false;
 
       request.headers.set(HttpHeaders.acceptHeader, 'application/json');
+
+      if (csrfToken != null) {
+        request.headers.set('X-CSRF-Token', csrfToken);
+      }
 
       if (sessionAtStart != null) {
         request.cookies.add(Cookie('session', sessionAtStart));
@@ -138,17 +151,19 @@ class ApiClient {
         throw const ApiException('Session changed. Please try again.', 409);
       }
 
-      if (status == 401) {
-        _clearSession();
-      }
+      final successfulStatus = status >= 200 && status < 300;
 
-      if (status >= 200 && status < 300) {
+      if (status == 401 ||
+          (clearSessionOnNotFound && status == 404) ||
+          (passwordChange && (successfulStatus || status == 409))) {
+        _clearSession();
+      } else if (successfulStatus) {
         for (final cookie in response.cookies) {
           if (cookie.name != 'session') continue;
 
           if (cookie.secure && _baseUri.scheme != 'https') {
             _clearSession();
-            continue;
+            break;
           }
 
           final expired =
@@ -157,7 +172,14 @@ class ApiClient {
               (cookie.expires != null &&
                   cookie.expires!.isBefore(DateTime.now()));
 
-          _session = expired ? null : cookie.value;
+          if (expired) {
+            _clearSession();
+            break;
+          }
+
+          if (_session == sessionAtStart) {
+            _session = cookie.value;
+          }
         }
       }
 
@@ -230,6 +252,7 @@ class ApiClient {
     required String password,
   }) async {
     _clearSession();
+    final loginEpoch = _sessionEpoch;
 
     try {
       await _request(
@@ -238,13 +261,15 @@ class ApiClient {
         body: {'email': email.trim(), 'password': password},
       );
 
-      if (_session == null) {
+      if (loginEpoch != _sessionEpoch || _session == null) {
         throw const ApiException('Session was not established.');
       }
 
       return await getProfile();
     } catch (_) {
-      _clearSession();
+      if (loginEpoch == _sessionEpoch) {
+        _clearSession();
+      }
       rethrow;
     }
   }
@@ -254,7 +279,18 @@ class ApiClient {
       throw const ApiException('Please login first.', 401);
     }
 
-    final data = await _request('GET', '/api/profile');
+    final epoch = _sessionEpoch;
+
+    final data = await _request(
+      'GET',
+      '/api/profile',
+      clearSessionOnNotFound: true,
+    );
+
+    if (epoch != _sessionEpoch || _session == null) {
+      throw const ApiException('Session changed. Please sign in again.', 409);
+    }
+
     final user = data['user'];
 
     if (user is! Map<String, dynamic> ||
@@ -264,7 +300,223 @@ class ApiClient {
       throw const ApiException('Invalid profile response.');
     }
 
+    final id = user['user_id'] as int;
+
+    if (id <= 0 || (_accountUserId != null && _accountUserId != id)) {
+      _clearSession();
+
+      throw const ApiException('Account identity validation failed.');
+    }
+
+    _accountUserId = id;
+
     return user;
+  }
+
+  int _beginAccountOperation() {
+    if (_session == null || _accountUserId == null) {
+      throw const ApiException('Please sign in first.', 401);
+    }
+
+    final epoch = _sessionEpoch;
+
+    if (_accountOperationEpoch == epoch) {
+      throw const ApiException('Another account request is in progress.', 409);
+    }
+
+    _accountOperationEpoch = epoch;
+
+    return epoch;
+  }
+
+  void _endAccountOperation(int epoch) {
+    if (_accountOperationEpoch == epoch) {
+      _accountOperationEpoch = null;
+    }
+  }
+
+  void _checkAccountSession(int epoch) {
+    if (epoch != _sessionEpoch || _session == null || _accountUserId == null) {
+      throw const ApiException('Session changed. Please sign in again.', 409);
+    }
+  }
+
+  AccountProfile _parseAccountProfile(dynamic raw, int epoch) {
+    _checkAccountSession(epoch);
+
+    if (raw is! Map<String, dynamic>) {
+      throw const ApiException('Invalid account profile response.');
+    }
+
+    if (raw['user_id'] != _accountUserId) {
+      _clearSession();
+
+      throw const ApiException('Account identity validation failed.');
+    }
+
+    try {
+      return AccountProfile.fromJson(raw, expectedUserId: _accountUserId);
+    } on FormatException {
+      throw const ApiException('Invalid account profile data.');
+    }
+  }
+
+  Future<({AccountProfile profile, String csrfToken})> _readAccountProfile(
+    int epoch,
+  ) async {
+    _checkAccountSession(epoch);
+
+    final data = await _request(
+      'GET',
+      '/api/profile',
+      clearSessionOnNotFound: true,
+    );
+
+    final profile = _parseAccountProfile(data['user'], epoch);
+
+    final token = data['csrf_token'];
+
+    if (token is! String ||
+        token.length != 43 ||
+        !RegExp(r'^[A-Za-z0-9_-]{43}$').hasMatch(token)) {
+      throw const ApiException('Invalid profile security token.');
+    }
+
+    return (profile: profile, csrfToken: token);
+  }
+
+  Future<AccountProfile> getAccountProfile() async {
+    final epoch = _beginAccountOperation();
+
+    try {
+      final result = await _readAccountProfile(epoch);
+
+      _checkAccountSession(epoch);
+
+      return result.profile;
+    } finally {
+      _endAccountOperation(epoch);
+    }
+  }
+
+  Future<AccountProfile> updateFullName(String fullName) async {
+    final epoch = _beginAccountOperation();
+
+    try {
+      final name = fullName.trim();
+
+      if (name.isEmpty ||
+          name.runes.length > 100 ||
+          name.runes.any(
+            (value) => value < 32 || (value >= 127 && value <= 159),
+          )) {
+        throw const ApiException(
+          'Enter a valid full name of up to 100 characters.',
+          400,
+        );
+      }
+
+      final context = await _readAccountProfile(epoch);
+
+      _checkAccountSession(epoch);
+
+      final data = await _request(
+        'PATCH',
+        '/api/profile',
+        csrfToken: context.csrfToken,
+        clearSessionOnNotFound: true,
+        body: {'full_name': name},
+      );
+
+      _checkAccountSession(epoch);
+
+      final raw = data['user'];
+
+      if (raw is! Map<String, dynamic>) {
+        throw const ApiException(
+          'Invalid profile update response. Reload the profile.',
+        );
+      }
+
+      final updated = _parseAccountProfile({
+        ...raw,
+        'created_at': context.profile.createdAt?.toIso8601String(),
+      }, epoch);
+
+      if (updated.email != context.profile.email) {
+        _clearSession();
+
+        throw const ApiException('Account identity validation failed.');
+      }
+
+      return updated;
+    } finally {
+      _endAccountOperation(epoch);
+    }
+  }
+
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    final epoch = _beginAccountOperation();
+
+    bool submitted = false;
+
+    try {
+      if (currentPassword.isEmpty || currentPassword.runes.length > 128) {
+        throw const ApiException('Enter your current password.', 400);
+      }
+
+      final length = newPassword.runes.length;
+
+      if (length < 15 || length > 128) {
+        throw const ApiException(
+          'New password must contain 15 to 128 characters.',
+          400,
+        );
+      }
+
+      if (currentPassword == newPassword) {
+        throw const ApiException('Choose a different new password.', 400);
+      }
+
+      final context = await _readAccountProfile(epoch);
+
+      _checkAccountSession(epoch);
+
+      submitted = true;
+
+      final data = await _request(
+        'POST',
+        '/api/profile/password',
+        csrfToken: context.csrfToken,
+        clearSessionOnNotFound: true,
+        passwordChange: true,
+        body: {
+          'current_password': currentPassword,
+          'new_password': newPassword,
+        },
+      );
+
+      if (data['reauthentication_required'] != true) {
+        throw const ApiException(
+          'Password change response could not be confirmed. '
+          'Please sign in again.',
+        );
+      }
+    } on ApiException catch (error) {
+      if (submitted &&
+          epoch == _sessionEpoch &&
+          error.statusCode != 400 &&
+          error.statusCode != 403) {
+        _clearSession();
+      }
+
+      rethrow;
+    } finally {
+      _endAccountOperation(epoch);
+    }
   }
 
   Future<DashboardStatistics> getStatistics() async {
@@ -492,6 +744,11 @@ class ApiClient {
         throw const ApiException('Invalid saved image content.');
       }
 
+      await iterator.cancel();
+      reader = null;
+
+      checkSession();
+
       return image;
     } on TimeoutException {
       activeRequest?.abort();
@@ -510,7 +767,9 @@ class ApiClient {
       throw const ApiException('Unable to load saved image.');
     } finally {
       try {
-        await reader?.cancel();
+        if (reader != null) {
+          await reader.cancel();
+        }
       } on Exception {
         // Do not replace the original request result.
       }
@@ -518,13 +777,16 @@ class ApiClient {
   }
 
   Future<void> logout() async {
-    _sessionEpoch++;
+    final logoutEpoch = ++_sessionEpoch;
+
     try {
       if (_session != null) {
         await _request('POST', '/api/logout');
       }
     } finally {
-      _clearSession();
+      if (_sessionEpoch == logoutEpoch) {
+        _clearSession();
+      }
     }
   }
 

@@ -91,6 +91,26 @@ class _AgroCareAppState extends State<AgroCareApp> {
           : HomeScreen(
               api: _api,
               onSessionExpired: _sessionExpired,
+              onProfileUpdated: (profile) {
+                if (!mounted ||
+                    !_api.isAuthenticated ||
+                    _user?['user_id'] != profile.userId) {
+                  return;
+                }
+
+                setState(() {
+                  _user = profile.toUserMap();
+                });
+              },
+              onReauthenticationRequired: (message) {
+                if (!mounted) return;
+
+                setState(() {
+                  _user = null;
+                  _message = message;
+                  _loggingOut = false;
+                });
+              },
               user: _user!,
               busy: _loggingOut,
               onLogout: _logout,
