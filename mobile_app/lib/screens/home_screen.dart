@@ -1,18 +1,31 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../services/api_client.dart';
 import '../theme/app_theme.dart';
+import 'dashboard_screen.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
+  final ApiClient api;
   final Map<String, dynamic> user;
   final VoidCallback onLogout;
+  final VoidCallback onSessionExpired;
   final bool busy;
 
   const HomeScreen({
     super.key,
+    required this.api,
     required this.user,
     required this.onLogout,
+    required this.onSessionExpired,
     required this.busy,
   });
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  int _index = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -24,30 +37,64 @@ class HomeScreen extends StatelessWidget {
         automaticallyImplyLeading: false,
       ),
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(24),
+        child: IndexedStack(
+          index: _index,
           children: [
-            const Icon(Icons.eco_rounded, color: AppTheme.green, size: 64),
-            const SizedBox(height: 24),
-            const Text('Welcome', style: TextStyle(fontSize: 22)),
-            Text(
-              user['full_name'] as String,
-              style: const TextStyle(
-                fontSize: 28,
-                fontWeight: FontWeight.bold,
-                color: AppTheme.forest,
-              ),
+            DashboardScreen(
+              api: widget.api,
+              fullName: widget.user['full_name'] as String,
+              onSessionExpired: widget.onSessionExpired,
             ),
-            const SizedBox(height: 8),
-            Text(user['email'] as String),
-            const SizedBox(height: 24),
-            FilledButton(
-              key: const ValueKey('logout'),
-              onPressed: busy ? null : onLogout,
-              child: Text(busy ? 'Signing out...' : 'Sign out'),
+            ListView(
+              padding: const EdgeInsets.all(24),
+              children: [
+                const Icon(
+                  Icons.account_circle_outlined,
+                  color: AppTheme.green,
+                  size: 72,
+                ),
+                const SizedBox(height: 24),
+                const Text(
+                  'My account',
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    color: AppTheme.forest,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  widget.user['full_name'] as String,
+                  style: const TextStyle(fontSize: 22),
+                ),
+                const SizedBox(height: 8),
+                Text(widget.user['email'] as String),
+                const SizedBox(height: 28),
+                FilledButton(
+                  key: const ValueKey('logout'),
+                  onPressed: widget.busy ? null : widget.onLogout,
+                  child: Text(widget.busy ? 'Signing out...' : 'Sign out'),
+                ),
+              ],
             ),
           ],
         ),
+      ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _index,
+        onDestinationSelected: widget.busy
+            ? null
+            : (index) => setState(() => _index = index),
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.dashboard_outlined),
+            label: 'Dashboard',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.person_outline),
+            label: 'Account',
+          ),
+        ],
       ),
     );
   }

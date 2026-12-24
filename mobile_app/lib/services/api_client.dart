@@ -4,6 +4,8 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 
+import '../models/dashboard_statistics.dart';
+
 class ApiException implements Exception {
   final String message;
   final int? statusCode;
@@ -26,6 +28,12 @@ class ApiClient {
   late final Uri _baseUri;
 
   String? _session;
+  int _sessionEpoch = 0;
+
+  void _clearSession() {
+    _session = null;
+    _sessionEpoch++;
+  }
 
   ApiClient({String? baseUrl}) {
     final uri = Uri.parse(baseUrl ?? _configuredUrl);
@@ -53,6 +61,8 @@ class ApiClient {
     Map<String, dynamic>? body,
   }) async {
     HttpClientRequest? activeRequest;
+    final requestEpoch = _sessionEpoch;
+    final sessionAtStart = _session;
 
     try {
       final request = await _http
@@ -64,8 +74,8 @@ class ApiClient {
 
       request.headers.set(HttpHeaders.acceptHeader, 'application/json');
 
-      if (_session != null) {
-        request.cookies.add(Cookie('session', _session!));
+      if (sessionAtStart != null) {
+        request.cookies.add(Cookie('session', sessionAtStart));
       }
 
       if (body != null) {
@@ -79,8 +89,17 @@ class ApiClient {
 
       final status = response.statusCode;
 
+      final raw = await response
+          .transform(utf8.decoder)
+          .join()
+          .timeout(const Duration(seconds: 30));
+
+      if (requestEpoch != _sessionEpoch) {
+        throw const ApiException('Session changed. Please try again.', 409);
+      }
+
       if (status == 401) {
-        _session = null;
+        _clearSession();
       }
 
       if (status >= 200 && status < 300) {
@@ -88,7 +107,7 @@ class ApiClient {
           if (cookie.name != 'session') continue;
 
           if (cookie.secure && _baseUri.scheme != 'https') {
-            _session = null;
+            _clearSession();
             continue;
           }
 
@@ -101,11 +120,6 @@ class ApiClient {
           _session = expired ? null : cookie.value;
         }
       }
-
-      final raw = await response
-          .transform(utf8.decoder)
-          .join()
-          .timeout(const Duration(seconds: 30));
 
       if (status >= 500) {
         throw ApiException('Server temporarily unavailable.', status);
@@ -160,7 +174,7 @@ class ApiClient {
     required String email,
     required String password,
   }) async {
-    _session = null;
+    _clearSession();
 
     try {
       await _request(
@@ -175,7 +189,7 @@ class ApiClient {
 
       return await getProfile();
     } catch (_) {
-      _session = null;
+      _clearSession();
       rethrow;
     }
   }
@@ -198,18 +212,39 @@ class ApiClient {
     return user;
   }
 
+  Future<DashboardStatistics> getStatistics() async {
+    if (_session == null) {
+      throw const ApiException('Please login first.', 401);
+    }
+
+    final data = await _request('GET', '/api/scans/statistics');
+
+    final statistics = data['statistics'];
+
+    if (statistics is! Map<String, dynamic>) {
+      throw const ApiException('Invalid statistics response.');
+    }
+
+    try {
+      return DashboardStatistics.fromJson(statistics);
+    } on FormatException {
+      throw const ApiException('Invalid dashboard data.');
+    }
+  }
+
   Future<void> logout() async {
+    _sessionEpoch++;
     try {
       if (_session != null) {
         await _request('POST', '/api/logout');
       }
     } finally {
-      _session = null;
+      _clearSession();
     }
   }
 
   void dispose() {
-    _session = null;
+    _clearSession();
     _http.close(force: true);
   }
 }

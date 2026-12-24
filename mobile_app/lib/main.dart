@@ -39,6 +39,15 @@ class _AgroCareAppState extends State<AgroCareApp> {
     super.dispose();
   }
 
+  void _sessionExpired() {
+    if (!mounted) return;
+
+    setState(() {
+      _user = null;
+      _message = 'Session expired. Please sign in again.';
+    });
+  }
+
   Future<void> _logout() async {
     if (_loggingOut) return;
 
@@ -79,7 +88,13 @@ class _AgroCareAppState extends State<AgroCareApp> {
                 });
               },
             )
-          : HomeScreen(user: _user!, busy: _loggingOut, onLogout: _logout),
+          : HomeScreen(
+              api: _api,
+              onSessionExpired: _sessionExpired,
+              user: _user!,
+              busy: _loggingOut,
+              onLogout: _logout,
+            ),
     );
   }
 }
