@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../services/api_client.dart';
 import '../theme/app_theme.dart';
 import 'dashboard_screen.dart';
+import 'detect_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   final ApiClient api;
@@ -26,6 +27,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _index = 0;
+  int _dashboardRevision = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -40,10 +42,24 @@ class _HomeScreenState extends State<HomeScreen> {
         child: IndexedStack(
           index: _index,
           children: [
-            DashboardScreen(
+            KeyedSubtree(
+              key: ValueKey(_dashboardRevision),
+              child: DashboardScreen(
+                api: widget.api,
+                fullName: widget.user['full_name'] as String,
+                onSessionExpired: widget.onSessionExpired,
+              ),
+            ),
+            DetectScreen(
               api: widget.api,
-              fullName: widget.user['full_name'] as String,
               onSessionExpired: widget.onSessionExpired,
+              onScanSaved: () {
+                if (!mounted) return;
+
+                setState(() {
+                  _dashboardRevision++;
+                });
+              },
             ),
             ListView(
               padding: const EdgeInsets.all(24),
@@ -89,6 +105,10 @@ class _HomeScreenState extends State<HomeScreen> {
           NavigationDestination(
             icon: Icon(Icons.dashboard_outlined),
             label: 'Dashboard',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.camera_alt_outlined),
+            label: 'Detect',
           ),
           NavigationDestination(
             icon: Icon(Icons.person_outline),

@@ -1,10 +1,13 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
 import '../models/dashboard_statistics.dart';
+import '../models/disease_detection_result.dart';
+import '../models/selected_leaf_image.dart';
 
 class ApiException implements Exception {
   final String message;
@@ -59,6 +62,8 @@ class ApiClient {
     String method,
     String path, {
     Map<String, dynamic>? body,
+    SelectedLeafImage? image,
+    Duration responseTimeout = const Duration(seconds: 30),
   }) async {
     HttpClientRequest? activeRequest;
     final requestEpoch = _sessionEpoch;
@@ -70,6 +75,12 @@ class ApiClient {
           .timeout(const Duration(seconds: 20));
 
       activeRequest = request;
+
+      if (requestEpoch != _sessionEpoch) {
+        request.abort();
+        throw const ApiException('Session changed. Please try again.', 409);
+      }
+
       request.followRedirects = false;
 
       request.headers.set(HttpHeaders.acceptHeader, 'application/json');
@@ -78,14 +89,40 @@ class ApiClient {
         request.cookies.add(Cookie('session', sessionAtStart));
       }
 
-      if (body != null) {
+      if (image != null) {
+        final random = Random.secure();
+
+        final boundary =
+            'AgroCare${List.generate(24, (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0')).join()}';
+
+        final prefix = utf8.encode(
+          '--$boundary\r\n'
+          'Content-Disposition: form-data; '
+          'name="image"; filename="${image.filename}"\r\n'
+          'Content-Type: ${image.contentType}\r\n'
+          '\r\n',
+        );
+
+        final suffix = utf8.encode('\r\n--$boundary--\r\n');
+
+        request.headers.contentType = ContentType(
+          'multipart',
+          'form-data',
+          parameters: {'boundary': boundary},
+        );
+
+        request.contentLength =
+            prefix.length + image.bytes.length + suffix.length;
+
+        request.add(prefix);
+        request.add(image.bytes);
+        request.add(suffix);
+      } else if (body != null) {
         request.headers.contentType = ContentType.json;
         request.add(utf8.encode(jsonEncode(body)));
       }
 
-      final response = await request.close().timeout(
-        const Duration(seconds: 30),
-      );
+      final response = await request.close().timeout(responseTimeout);
 
       final status = response.statusCode;
 
@@ -145,11 +182,26 @@ class ApiClient {
       return decoded;
     } on TimeoutException {
       activeRequest?.abort();
+
+      if (image != null) {
+        throw const ApiException(
+          'Analysis timed out. Check scan history before trying again.',
+        );
+      }
+
       throw const ApiException('Connection timed out.');
     } on ApiException {
       rethrow;
     } on Exception {
       activeRequest?.abort();
+
+      if (image != null) {
+        throw const ApiException(
+          'Unable to confirm scan result. '
+          'Check scan history before trying again.',
+        );
+      }
+
       throw const ApiException('Unable to connect to AgroCare AI.');
     }
   }
@@ -229,6 +281,36 @@ class ApiClient {
       return DashboardStatistics.fromJson(statistics);
     } on FormatException {
       throw const ApiException('Invalid dashboard data.');
+    }
+  }
+
+  Future<DiseaseDetectionResult> detectImage(SelectedLeafImage image) async {
+    if (_session == null) {
+      throw const ApiException('Please login first.', 401);
+    }
+
+    late final SelectedLeafImage upload;
+
+    try {
+      upload = SelectedLeafImage.fromBytes(image.bytes.sublist(0));
+    } on FormatException {
+      throw const ApiException('Invalid selected image.');
+    }
+
+    final data = await _request(
+      'POST',
+      '/api/detect',
+      image: upload,
+      responseTimeout: const Duration(seconds: 120),
+    );
+
+    try {
+      return DiseaseDetectionResult.fromJson(data);
+    } on FormatException {
+      throw const ApiException(
+        'Invalid analysis response. '
+        'Check scan history before trying again.',
+      );
     }
   }
 
