@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show AutofillHints, TextInput;
 
+import '../l10n/app_strings.dart';
 import '../models/account_profile.dart';
 import '../services/api_client.dart';
 import '../theme/app_theme.dart';
@@ -321,7 +322,8 @@ class _AccountScreenState extends State<AccountScreen> {
   }
 
   String _dateLabel(DateTime? date) {
-    if (date == null) return 'Date unavailable';
+    final strings = AppStrings.of(context);
+    if (date == null) return strings.t('mobile.date_unavailable');
 
     String two(int value) => value.toString().padLeft(2, '0');
 
@@ -347,7 +349,18 @@ class _AccountScreenState extends State<AccountScreen> {
     );
   }
 
-  Widget _notice(String message, {required bool error}) {
+  String _localizedAccountMessage(String message, String fallbackKey) {
+    final strings = AppStrings.of(context);
+    if (strings.language == 'en') return message;
+    final localized = strings.authMessage(message);
+    return localized != message ? localized : strings.t(fallbackKey);
+  }
+
+  Widget _notice(
+    String message, {
+    required bool error,
+    required String fallbackKey,
+  }) {
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(top: 14),
@@ -357,7 +370,7 @@ class _AccountScreenState extends State<AccountScreen> {
         borderRadius: BorderRadius.circular(10),
       ),
       child: Text(
-        message,
+        _localizedAccountMessage(message, fallbackKey),
         style: TextStyle(
           color: error ? const Color(0xFF9B2424) : AppTheme.forest,
           fontWeight: FontWeight.w500,
@@ -367,6 +380,7 @@ class _AccountScreenState extends State<AccountScreen> {
   }
 
   Widget _summaryCard(AccountProfile profile) {
+    final strings = AppStrings.of(context);
     final initial = String.fromCharCode(profile.fullName.trim().runes.first)
         .toUpperCase();
 
@@ -413,7 +427,9 @@ class _AccountScreenState extends State<AccountScreen> {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'Member since ${_dateLabel(profile.createdAt)}',
+                  strings.t('mobile.account_member_since', {
+                    'date': _dateLabel(profile.createdAt),
+                  }),
                   style: const TextStyle(color: Colors.white, fontSize: 12),
                 ),
               ],
@@ -425,13 +441,17 @@ class _AccountScreenState extends State<AccountScreen> {
   }
 
   Widget _personalCard(AccountProfile profile) {
+    final strings = AppStrings.of(context);
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _heading('Personal information', Icons.person_outline),
+            _heading(
+              strings.t('mobile.account_personal'),
+              Icons.person_outline,
+            ),
 
             const SizedBox(height: 22),
 
@@ -442,18 +462,18 @@ class _AccountScreenState extends State<AccountScreen> {
               maxLength: 100,
               textCapitalization: TextCapitalization.words,
               textInputAction: TextInputAction.done,
-              decoration: const InputDecoration(
-                labelText: 'Full name',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: strings.t('mobile.full_name'),
+                border: const OutlineInputBorder(),
                 counterText: '',
               ),
             ),
 
             const SizedBox(height: 18),
 
-            const Text(
-              'Email address',
-              style: TextStyle(fontWeight: FontWeight.w600),
+            Text(
+              strings.t('mobile.email'),
+              style: const TextStyle(fontWeight: FontWeight.w600),
             ),
 
             const SizedBox(height: 8),
@@ -470,9 +490,9 @@ class _AccountScreenState extends State<AccountScreen> {
 
             const SizedBox(height: 8),
 
-            const Text(
-              'Email changes are not currently supported.',
-              style: TextStyle(fontSize: 12),
+            Text(
+              strings.t('mobile.account_readonly'),
+              style: const TextStyle(fontSize: 12),
             ),
 
             const SizedBox(height: 20),
@@ -484,13 +504,18 @@ class _AccountScreenState extends State<AccountScreen> {
                 onPressed: _disabled ? null : _saveName,
                 child: Text(
                   _mutating && !_changingPassword
-                      ? 'Saving...'
-                      : 'Save Changes',
+                      ? strings.t('mobile.account_saving')
+                      : strings.t('mobile.account_save'),
                 ),
               ),
             ),
 
-            if (_nameMessage != null) _notice(_nameMessage!, error: _nameError),
+            if (_nameMessage != null)
+              _notice(
+                _nameMessage!,
+                error: _nameError,
+                fallbackKey: 'mobile.account_update_error',
+              ),
           ],
         ),
       ),
@@ -502,7 +527,16 @@ class _AccountScreenState extends State<AccountScreen> {
     String label,
     String fieldKey,
   ) {
+    final strings = AppStrings.of(context);
     final visible = _visiblePasswords.contains(fieldKey);
+    final tooltipKey = switch (fieldKey) {
+      'currentPassword' =>
+        visible ? 'mobile.account_hide_current' : 'mobile.account_show_current',
+      'newPassword' =>
+        visible ? 'mobile.account_hide_new' : 'mobile.account_show_new',
+      _ =>
+        visible ? 'mobile.account_hide_confirm' : 'mobile.account_show_confirm',
+    };
 
     final current = fieldKey == 'currentPassword';
 
@@ -523,9 +557,7 @@ class _AccountScreenState extends State<AccountScreen> {
         counterText: '',
         prefixIcon: const Icon(Icons.lock_outline),
         suffixIcon: IconButton(
-          tooltip: visible
-              ? 'Hide ${label.toLowerCase()}'
-              : 'Show ${label.toLowerCase()}',
+          tooltip: strings.t(tooltipKey),
           onPressed: _disabled
               ? null
               : () {
@@ -544,6 +576,7 @@ class _AccountScreenState extends State<AccountScreen> {
   }
 
   Widget _securityCard() {
+    final strings = AppStrings.of(context);
     return AutofillGroup(
       onDisposeAction: AutofillContextAction.cancel,
       child: Card(
@@ -552,25 +585,32 @@ class _AccountScreenState extends State<AccountScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _heading('Account security', Icons.shield_outlined),
+              _heading(
+                strings.t('mobile.account_security'),
+                Icons.shield_outlined,
+              ),
 
               const SizedBox(height: 22),
 
               _passwordField(
                 _currentPassword,
-                'Current password',
+                strings.t('mobile.account_current'),
                 'currentPassword',
               ),
 
               const SizedBox(height: 16),
 
-              _passwordField(_newPassword, 'New password', 'newPassword'),
+              _passwordField(
+                _newPassword,
+                strings.t('mobile.account_new'),
+                'newPassword',
+              ),
 
               const SizedBox(height: 16),
 
               _passwordField(
                 _confirmPassword,
-                'Confirm new password',
+                strings.t('mobile.account_confirm_new'),
                 'confirmNewPassword',
               ),
 
@@ -587,11 +627,9 @@ class _AccountScreenState extends State<AccountScreen> {
                   color: const Color(0xFFEFF5EE),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Text(
-                  'Changing your password will require '
-                  'you to sign in again. Other existing '
-                  'sessions will also be invalidated.',
-                  style: TextStyle(fontSize: 13),
+                child: Text(
+                  strings.t('mobile.account_revocation'),
+                  style: const TextStyle(fontSize: 13),
                 ),
               ),
 
@@ -604,14 +642,18 @@ class _AccountScreenState extends State<AccountScreen> {
                   onPressed: _disabled ? null : _changePassword,
                   child: Text(
                     _changingPassword
-                        ? 'Changing password...'
-                        : 'Change Password',
+                        ? strings.t('mobile.account_changing')
+                        : strings.t('mobile.account_change'),
                   ),
                 ),
               ),
 
               if (_passwordMessage != null)
-                _notice(_passwordMessage!, error: true),
+                _notice(
+                  _passwordMessage!,
+                  error: true,
+                  fallbackKey: 'mobile.account_password_error',
+                ),
             ],
           ),
         ),
@@ -620,17 +662,18 @@ class _AccountScreenState extends State<AccountScreen> {
   }
 
   Widget _logoutCard() {
+    final strings = AppStrings.of(context);
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _heading('Sign out', Icons.logout),
+            _heading(strings.t('mobile.account_signout'), Icons.logout),
 
             const SizedBox(height: 12),
 
-            const Text('End your current mobile session.'),
+            Text(strings.t('mobile.account_signout_intro')),
 
             const SizedBox(height: 18),
 
@@ -647,7 +690,11 @@ class _AccountScreenState extends State<AccountScreen> {
                         widget.onLogout();
                       },
                 icon: const Icon(Icons.logout),
-                label: Text(widget.busy ? 'Signing out...' : 'Sign out'),
+                label: Text(
+                  widget.busy
+                      ? strings.t('mobile.account_signing_out')
+                      : strings.t('mobile.account_signout'),
+                ),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: const Color(0xFF9B2424),
                 ),
@@ -661,8 +708,9 @@ class _AccountScreenState extends State<AccountScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppStrings.of(context);
     if (!widget.api.isAuthenticated) {
-      return const Center(child: Text('Please sign in again.'));
+      return Center(child: Text(strings.t('mobile.sign_in_again')));
     }
 
     final profile = _profile;
@@ -675,9 +723,9 @@ class _AccountScreenState extends State<AccountScreen> {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.all(20),
           children: [
-            const Text(
-              'My Profile',
-              style: TextStyle(
+            Text(
+              strings.t('mobile.account_title'),
+              style: const TextStyle(
                 fontSize: 28,
                 fontWeight: FontWeight.bold,
                 color: AppTheme.forest,
@@ -686,7 +734,7 @@ class _AccountScreenState extends State<AccountScreen> {
 
             const SizedBox(height: 8),
 
-            const Text('Manage your AgroCare AI account.'),
+            Text(strings.t('mobile.account_intro')),
 
             const SizedBox(height: 22),
 
@@ -701,11 +749,16 @@ class _AccountScreenState extends State<AccountScreen> {
                   padding: const EdgeInsets.all(20),
                   child: Column(
                     children: [
-                      Text(_loadError!),
+                      Text(
+                        _localizedAccountMessage(
+                          _loadError!,
+                          'mobile.account_load_error',
+                        ),
+                      ),
                       const SizedBox(height: 12),
                       OutlinedButton(
                         onPressed: _load,
-                        child: const Text('Try again'),
+                        child: Text(strings.t('mobile.dashboard_retry')),
                       ),
                     ],
                   ),

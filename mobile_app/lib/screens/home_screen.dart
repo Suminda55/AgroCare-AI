@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/app_strings.dart';
+import '../widgets/language_selector.dart';
 import '../models/account_profile.dart';
 import '../services/api_client.dart';
 import 'account_screen.dart';
@@ -39,12 +41,14 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppStrings.of(context);
     return Scaffold(
       appBar: AppBar(
         title: const Text('AgroCare AI'),
         backgroundColor: AppTheme.forest,
         foregroundColor: Colors.white,
         automaticallyImplyLeading: false,
+        actions: [LanguageMenuButton(enabled: !widget.busy && !_accountBusy)],
       ),
       body: SafeArea(
         child: IndexedStack(
@@ -99,19 +103,22 @@ class _HomeScreenState extends State<HomeScreen> {
         onDestinationSelected: widget.busy || _accountBusy
             ? null
             : (index) => setState(() => _index = index),
-        destinations: const [
+        destinations: [
           NavigationDestination(
-            icon: Icon(Icons.dashboard_outlined),
-            label: 'Dashboard',
+            icon: const Icon(Icons.dashboard_outlined),
+            label: strings.t('mobile.dashboard'),
           ),
           NavigationDestination(
-            icon: Icon(Icons.camera_alt_outlined),
-            label: 'Detect',
+            icon: const Icon(Icons.camera_alt_outlined),
+            label: strings.t('mobile.detect'),
           ),
-          NavigationDestination(icon: Icon(Icons.history), label: 'History'),
           NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            label: 'Account',
+            icon: const Icon(Icons.history),
+            label: strings.t('mobile.history'),
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.person_outline),
+            label: strings.t('mobile.account'),
           ),
         ],
       ),

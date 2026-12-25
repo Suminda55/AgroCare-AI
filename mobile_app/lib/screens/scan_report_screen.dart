@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/app_strings.dart';
+import '../l10n/scan_presentation.dart';
 import '../models/scan_history.dart';
 import '../models/scan_report.dart';
 import '../services/api_client.dart';
@@ -130,7 +132,8 @@ class _ScanReportScreenState extends State<ScanReportScreen> {
   }
 
   String _dateLabel(DateTime? date) {
-    if (date == null) return 'Date unavailable';
+    final strings = AppStrings.of(context);
+    if (date == null) return strings.t('mobile.date_unavailable');
 
     String two(int value) => value.toString().padLeft(2, '0');
 
@@ -139,6 +142,7 @@ class _ScanReportScreenState extends State<ScanReportScreen> {
   }
 
   Widget _imageCard() {
+    final strings = AppStrings.of(context);
     final image = _image;
 
     return Card(
@@ -147,9 +151,9 @@ class _ScanReportScreenState extends State<ScanReportScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Original leaf image',
-              style: TextStyle(
+            Text(
+              strings.t('mobile.report_image_heading'),
+              style: const TextStyle(
                 fontSize: 19,
                 fontWeight: FontWeight.bold,
                 color: AppTheme.forest,
@@ -173,9 +177,9 @@ class _ScanReportScreenState extends State<ScanReportScreen> {
                     child: Image(
                       image: image,
                       fit: BoxFit.contain,
-                      semanticLabel: 'Original saved plant leaf',
-                      errorBuilder: (_, _, _) => const Center(
-                        child: Text('Image preview unavailable.'),
+                      semanticLabel: strings.t('mobile.report_image_semantic'),
+                      errorBuilder: (_, _, _) => Center(
+                        child: Text(strings.t('mobile.report_preview_error')),
                       ),
                     ),
                   ),
@@ -188,9 +192,16 @@ class _ScanReportScreenState extends State<ScanReportScreen> {
                 color: AppTheme.green,
               ),
               const SizedBox(height: 10),
-              Text(_imageError ?? 'Image unavailable.'),
+              Text(
+                _imageError == null
+                    ? strings.t('mobile.report_image_unavailable')
+                    : strings.t('mobile.report_image_error'),
+              ),
               const SizedBox(height: 10),
-              OutlinedButton(onPressed: _load, child: const Text('Try again')),
+              OutlinedButton(
+                onPressed: _load,
+                child: Text(strings.t('mobile.dashboard_retry')),
+              ),
             ],
           ],
         ),
@@ -199,12 +210,15 @@ class _ScanReportScreenState extends State<ScanReportScreen> {
   }
 
   Widget _predictionCard(ScanHistoryEntry scan) {
+    final strings = AppStrings.of(context);
     final confidence = scan.confidence;
 
     final status = switch (scan.status) {
-      ScanPredictionStatus.healthy => 'Model predicts healthy',
-      ScanPredictionStatus.disease => 'Suspected disease or pest',
-      ScanPredictionStatus.unclassified => 'Unclassified historical scan',
+      ScanPredictionStatus.healthy => strings.t('mobile.disease_healthy'),
+      ScanPredictionStatus.disease => strings.t('mobile.disease_suspected'),
+      ScanPredictionStatus.unclassified => strings.t(
+        'mobile.report_unclassified',
+      ),
     };
 
     final color = switch (scan.status) {
@@ -219,7 +233,10 @@ class _ScanReportScreenState extends State<ScanReportScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Scan #${scan.scanId}', style: const TextStyle(fontSize: 13)),
+            Text(
+              strings.t('mobile.scan_id', {'id': scan.scanId}),
+              style: const TextStyle(fontSize: 13),
+            ),
             const SizedBox(height: 6),
             Text(
               _dateLabel(scan.scanDate),
@@ -227,9 +244,9 @@ class _ScanReportScreenState extends State<ScanReportScreen> {
             ),
             const SizedBox(height: 20),
 
-            const Text(
-              'Saved AI assessment',
-              style: TextStyle(
+            Text(
+              strings.t('mobile.report_assessment'),
+              style: const TextStyle(
                 fontSize: 19,
                 fontWeight: FontWeight.bold,
                 color: AppTheme.forest,
@@ -238,7 +255,7 @@ class _ScanReportScreenState extends State<ScanReportScreen> {
             const SizedBox(height: 12),
 
             Text(
-              scan.displayName,
+              localizedScanLabel(strings, scan),
               style: const TextStyle(
                 fontSize: 25,
                 fontWeight: FontWeight.bold,
@@ -252,9 +269,11 @@ class _ScanReportScreenState extends State<ScanReportScreen> {
               style: TextStyle(color: color, fontWeight: FontWeight.w600),
             ),
 
+            if (scanTranslationMissing(strings, scan))
+              Text(strings.t('mobile.disease_translation_unavailable')),
             const SizedBox(height: 24),
 
-            const Text('Stored model confidence'),
+            Text(strings.t('mobile.report_confidence')),
             const SizedBox(height: 10),
 
             if (confidence != null) ...[
@@ -274,23 +293,20 @@ class _ScanReportScreenState extends State<ScanReportScreen> {
                 backgroundColor: const Color(0xFFE5F0E4),
               ),
             ] else
-              const Text('Confidence unavailable'),
+              Text(strings.t('mobile.confidence_unavailable')),
 
             const Divider(height: 32),
 
-            const Text(
-              'This is the original saved prediction. '
-              'AI inference has not been repeated.',
-              style: TextStyle(fontSize: 13),
+            Text(
+              strings.t('mobile.report_saved_note'),
+              style: const TextStyle(fontSize: 13),
             ),
 
             const SizedBox(height: 12),
 
-            const Text(
-              'Model confidence is not diagnostic accuracy. '
-              'Consult a qualified agricultural adviser '
-              'for confirmation.',
-              style: TextStyle(fontSize: 13),
+            Text(
+              strings.t('mobile.report_safety_note'),
+              style: const TextStyle(fontSize: 13),
             ),
           ],
         ),
@@ -299,20 +315,17 @@ class _ScanReportScreenState extends State<ScanReportScreen> {
   }
 
   Widget _guidanceCard(ScanReport report) {
+    final strings = AppStrings.of(context);
     final recommendation = report.recommendation;
     final className = report.scan.diseaseName;
 
     if (recommendation == null ||
         className == null ||
         report.scan.status == ScanPredictionStatus.unclassified) {
-      return const Card(
+      return Card(
         child: Padding(
-          padding: EdgeInsets.all(20),
-          child: Text(
-            'Plant care recommendations are unavailable '
-            'for this historical record. '
-            'Consult a qualified agricultural adviser.',
-          ),
+          padding: const EdgeInsets.all(20),
+          child: Text(strings.t('mobile.report_guidance_missing')),
         ),
       );
     }
@@ -325,8 +338,9 @@ class _ScanReportScreenState extends State<ScanReportScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppStrings.of(context);
     if (!widget.api.isAuthenticated) {
-      return const Center(child: Text('Please sign in again.'));
+      return Center(child: Text(strings.t('mobile.sign_in_again')));
     }
 
     final report = _report;
@@ -346,15 +360,15 @@ class _ScanReportScreenState extends State<ScanReportScreen> {
             child: TextButton.icon(
               onPressed: widget.onBack,
               icon: const Icon(Icons.arrow_back),
-              label: const Text('Back to History'),
+              label: Text(strings.t('mobile.report_back')),
             ),
           ),
 
           const SizedBox(height: 8),
 
-          const Text(
-            'Plant Health Report',
-            style: TextStyle(
+          Text(
+            strings.t('mobile.report_title'),
+            style: const TextStyle(
               fontSize: 28,
               fontWeight: FontWeight.bold,
               color: AppTheme.forest,
@@ -363,7 +377,7 @@ class _ScanReportScreenState extends State<ScanReportScreen> {
 
           const SizedBox(height: 8),
 
-          const Text('Review your previously saved plant scan.'),
+          Text(strings.t('mobile.report_intro')),
 
           const SizedBox(height: 22),
 
@@ -375,11 +389,11 @@ class _ScanReportScreenState extends State<ScanReportScreen> {
                   children: [
                     const Icon(Icons.error_outline, size: 40),
                     const SizedBox(height: 14),
-                    Text(_reportError!),
+                    Text(strings.t('mobile.report_load_error')),
                     const SizedBox(height: 14),
                     OutlinedButton(
                       onPressed: _load,
-                      child: const Text('Try again'),
+                      child: Text(strings.t('mobile.dashboard_retry')),
                     ),
                   ],
                 ),
@@ -400,13 +414,11 @@ class _ScanReportScreenState extends State<ScanReportScreen> {
             const SizedBox(height: 16),
 
             if (report.recommendation != null)
-              const Padding(
-                padding: EdgeInsets.only(bottom: 12),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
                 child: Text(
-                  'Guidance is retrieved from the current '
-                  'knowledge base, not a historical '
-                  'treatment snapshot.',
-                  style: TextStyle(fontSize: 13),
+                  strings.t('mobile.report_current_guidance'),
+                  style: const TextStyle(fontSize: 13),
                 ),
               ),
 
@@ -417,7 +429,7 @@ class _ScanReportScreenState extends State<ScanReportScreen> {
             OutlinedButton.icon(
               onPressed: widget.onBack,
               icon: const Icon(Icons.history),
-              label: const Text('Return to Scan History'),
+              label: Text(strings.t('mobile.report_return')),
             ),
 
             const SizedBox(height: 20),

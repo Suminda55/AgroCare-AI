@@ -3,6 +3,9 @@ import 'dart:io';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/app_strings.dart';
+import '../l10n/disease_localization.dart';
+import '../widgets/supported_crops_card.dart';
 import '../models/selected_leaf_image.dart';
 import '../models/disease_detection_result.dart';
 import '../services/api_client.dart';
@@ -172,23 +175,56 @@ class _DetectScreenState extends State<DetectScreen> {
     }
   }
 
+  String _localizedMessage(AppStrings strings, String message) {
+    if (strings.language == 'en') return message;
+    if (message.endsWith(' Check your saved scans before resubmitting.')) {
+      return strings.t('mobile.disease_unconfirmed_upload');
+    }
+    if (message.endsWith(' Select another image.')) {
+      return strings.t('mobile.disease_invalid_upload');
+    }
+    return switch (message) {
+      'Previous selection was interrupted. Select the image again.' =>
+        strings.t('mobile.disease_interrupted'),
+      'Please select your plant image again.' => strings.t(
+        'mobile.disease_select_again',
+      ),
+      'Image exceeds the 10 MB limit.' ||
+      'Image exceeds 10 MB limit.' => strings.t('mobile.disease_too_large'),
+      'Image is empty.' => strings.t('mobile.disease_image_empty'),
+      'Select a JPEG or PNG image.' => strings.t('mobile.disease_image_type'),
+      'Unable to select the image. Check permissions.' => strings.t(
+        'mobile.disease_permission',
+      ),
+      _ => strings.t('mobile.disease_select_again'),
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
+    final strings = AppStrings.of(context);
     final selected = _selected;
 
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
-        const Text(
-          'Plant disease detection',
-          style: TextStyle(
+        Text(
+          strings.t('mobile.disease_detect_heading'),
+          style: const TextStyle(
             fontSize: 27,
             fontWeight: FontWeight.bold,
             color: AppTheme.forest,
           ),
         ),
         const SizedBox(height: 8),
-        const Text('Capture or choose a clear photograph of a plant leaf.'),
+        Text(strings.t('mobile.disease_detect_intro')),
+        const SizedBox(height: 12),
+        const SupportedCropsCard(),
+        const SizedBox(height: 8),
+        Text(
+          strings.t('mobile.disease_crop_limit'),
+          style: const TextStyle(fontSize: 12),
+        ),
         const SizedBox(height: 22),
         Container(
           height: 280,
@@ -199,12 +235,16 @@ class _DetectScreenState extends State<DetectScreen> {
             border: Border.all(color: const Color(0xFFD0E2D0)),
           ),
           child: selected == null
-              ? const Column(
+              ? Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.eco_outlined, size: 70, color: AppTheme.green),
-                    SizedBox(height: 15),
-                    Text('No image selected'),
+                    const Icon(
+                      Icons.eco_outlined,
+                      size: 70,
+                      color: AppTheme.green,
+                    ),
+                    const SizedBox(height: 15),
+                    Text(strings.t('mobile.disease_no_image')),
                   ],
                 )
               : Image.memory(
@@ -212,8 +252,10 @@ class _DetectScreenState extends State<DetectScreen> {
                   fit: BoxFit.contain,
                   cacheWidth: 1200,
                   errorBuilder: (context, error, stackTrace) {
-                    return const Center(
-                      child: Text('Unable to display this image.'),
+                    return Center(
+                      child: Text(
+                        strings.t('mobile.disease_image_unavailable'),
+                      ),
                     );
                   },
                 ),
@@ -225,7 +267,7 @@ class _DetectScreenState extends State<DetectScreen> {
               child: FilledButton.icon(
                 onPressed: _busy ? null : () => _pick(ImageSource.camera),
                 icon: const Icon(Icons.camera_alt_outlined),
-                label: const Text('Camera'),
+                label: Text(strings.t('mobile.disease_camera')),
               ),
             ),
             const SizedBox(width: 12),
@@ -233,7 +275,7 @@ class _DetectScreenState extends State<DetectScreen> {
               child: OutlinedButton.icon(
                 onPressed: _busy ? null : () => _pick(ImageSource.gallery),
                 icon: const Icon(Icons.photo_library_outlined),
-                label: const Text('Gallery'),
+                label: Text(strings.t('mobile.disease_gallery')),
               ),
             ),
           ],
@@ -254,7 +296,7 @@ class _DetectScreenState extends State<DetectScreen> {
                     _submitted = false;
                     _message = null;
                   }),
-            child: const Text('Remove image'),
+            child: Text(strings.t('mobile.disease_remove_image')),
           ),
         ],
         if (_busy)
@@ -265,7 +307,10 @@ class _DetectScreenState extends State<DetectScreen> {
         if (_message != null)
           Padding(
             padding: const EdgeInsets.all(12),
-            child: Text(_message!, textAlign: TextAlign.center),
+            child: Text(
+              _localizedMessage(strings, _message!),
+              textAlign: TextAlign.center,
+            ),
           ),
         const SizedBox(height: 12),
         FilledButton.icon(
@@ -273,19 +318,19 @@ class _DetectScreenState extends State<DetectScreen> {
           icon: const Icon(Icons.analytics_outlined),
           label: Text(
             _analyzing
-                ? 'Analyzing leaf...'
+                ? strings.t('mobile.disease_analyzing')
                 : _result != null
-                ? 'Scan saved'
+                ? strings.t('mobile.disease_scan_saved')
                 : _submitted
-                ? 'Select another image'
-                : 'Analyze leaf',
+                ? strings.t('mobile.disease_select_another')
+                : strings.t('mobile.disease_analyze'),
           ),
         ),
         if (_analyzing)
-          const Padding(
-            padding: EdgeInsets.all(12),
+          Padding(
+            padding: const EdgeInsets.all(12),
             child: Text(
-              'AI is analyzing your plant image. Please wait.',
+              strings.t('mobile.disease_ai_wait'),
               textAlign: TextAlign.center,
             ),
           ),
@@ -305,7 +350,10 @@ class _DetectionResultCard extends StatelessWidget {
 
   const _DetectionResultCard({required this.result});
 
-  List<Widget> _alternatives() {
+  List<Widget> _alternatives(
+    AppStrings strings,
+    DiseaseLocalization localization,
+  ) {
     final widgets = <Widget>[];
 
     for (final item in result.topPredictions.take(3)) {
@@ -329,7 +377,16 @@ class _DetectionResultCard extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 8),
           child: Row(
             children: [
-              Expanded(child: Text('$crop - $disease')),
+              Expanded(
+                child: Text(
+                  localization.label(
+                    item['class_name'] is String
+                        ? item['class_name'] as String
+                        : null,
+                    '$crop - $disease',
+                  ),
+                ),
+              ),
               const SizedBox(width: 12),
               Text('${confidence.toStringAsFixed(2)}%'),
             ],
@@ -339,7 +396,7 @@ class _DetectionResultCard extends StatelessWidget {
     }
 
     if (widgets.isEmpty) {
-      widgets.add(const Text('Alternative predictions unavailable.'));
+      widgets.add(Text(strings.t('mobile.disease_alternatives_unavailable')));
     }
 
     return widgets;
@@ -347,7 +404,19 @@ class _DetectionResultCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppStrings.of(context);
+    final localization = DiseaseLocalization(strings.language);
     final isHealthy = result.disease.trim().toLowerCase() == 'healthy';
+    final missingTranslation =
+        localization.isNativeLanguage &&
+        (localization.entry(result.diseaseName) == null ||
+            result.topPredictions
+                .take(3)
+                .any(
+                  (item) =>
+                      item['class_name'] is! String ||
+                      localization.entry(item['class_name'] as String) == null,
+                ));
 
     return Card(
       child: Padding(
@@ -359,13 +428,19 @@ class _DetectionResultCard extends StatelessWidget {
               children: [
                 const Icon(Icons.check_circle_outline, color: AppTheme.green),
                 const SizedBox(width: 8),
-                Expanded(child: Text('Scan #${result.scanId} saved')),
+                Expanded(
+                  child: Text(
+                    strings.t('mobile.disease_scan_id_saved', {
+                      'id': result.scanId,
+                    }),
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 18),
-            const Text(
-              'AI assessment',
-              style: TextStyle(
+            Text(
+              strings.t('mobile.disease_assessment'),
+              style: const TextStyle(
                 fontSize: 23,
                 fontWeight: FontWeight.bold,
                 color: AppTheme.forest,
@@ -373,7 +448,7 @@ class _DetectionResultCard extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              result.prediction,
+              localization.label(result.diseaseName, result.prediction),
               style: const TextStyle(
                 fontSize: 23,
                 fontWeight: FontWeight.bold,
@@ -383,11 +458,11 @@ class _DetectionResultCard extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               isHealthy
-                  ? 'Model predicts healthy'
-                  : 'Suspected disease or pest',
+                  ? strings.t('mobile.disease_healthy')
+                  : strings.t('mobile.disease_suspected'),
             ),
             const SizedBox(height: 24),
-            const Text('Model confidence'),
+            Text(strings.t('mobile.disease_confidence')),
             const SizedBox(height: 6),
             Text(
               '${result.confidence.toStringAsFixed(2)}%',
@@ -404,18 +479,18 @@ class _DetectionResultCard extends StatelessWidget {
               color: AppTheme.green,
             ),
             const SizedBox(height: 24),
-            const Text(
-              'Top predictions',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            Text(
+              strings.t('mobile.disease_top'),
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
-            ..._alternatives(),
+            ..._alternatives(strings, localization),
+            if (missingTranslation)
+              Text(strings.t('mobile.disease_translation_unavailable')),
             const Divider(height: 28),
-            const Text(
-              'This is an AI prediction, not a confirmed diagnosis. '
-              'Model confidence is not diagnostic accuracy. '
-              'Consult an agricultural adviser for confirmation.',
-              style: TextStyle(fontSize: 13),
+            Text(
+              strings.t('mobile.disease_ai_note'),
+              style: const TextStyle(fontSize: 13),
             ),
           ],
         ),

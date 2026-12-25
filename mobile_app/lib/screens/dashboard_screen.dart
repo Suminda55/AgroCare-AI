@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/app_strings.dart';
 import '../models/dashboard_statistics.dart';
 import '../services/api_client.dart';
 import '../theme/app_theme.dart';
@@ -99,6 +100,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Widget _chart(List<DailyScanActivity> days) {
+    final strings = AppStrings.of(context);
     final maximum = days.fold<int>(
       1,
       (current, day) => math.max(current, day.count),
@@ -116,23 +118,26 @@ class _DashboardScreenState extends State<DashboardScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Scan activity',
-            style: TextStyle(
+          Text(
+            strings.t('mobile.dashboard_activity'),
+            style: const TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.bold,
               color: AppTheme.forest,
             ),
           ),
           const SizedBox(height: 4),
-          Text('Last 7 days - $weeklyTotal scans'),
+          Text(strings.t('mobile.dashboard_weekly', {'count': weeklyTotal})),
           const SizedBox(height: 24),
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: days.map((day) {
               return Expanded(
                 child: Semantics(
-                  label: '${day.date}: ${day.count} scans',
+                  label: strings.t('mobile.dashboard_daily', {
+                    'date': day.date,
+                    'count': day.count,
+                  }),
                   child: Column(
                     children: [
                       Text(
@@ -178,6 +183,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Widget _content(DashboardStatistics data) {
+    final strings = AppStrings.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -194,9 +200,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
             children: [
               const Icon(Icons.eco_rounded, color: Colors.white, size: 36),
               const SizedBox(height: 18),
-              const Text(
-                'Total scans',
-                style: TextStyle(color: Colors.white70, fontSize: 16),
+              Text(
+                strings.t('mobile.dashboard_total'),
+                style: const TextStyle(color: Colors.white70, fontSize: 16),
               ),
               Text(
                 '${data.totalScans}',
@@ -206,9 +212,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              const Text(
-                'All saved plant health scans',
-                style: TextStyle(color: Colors.white70),
+              Text(
+                strings.t('mobile.dashboard_all_saved'),
+                style: const TextStyle(color: Colors.white70),
               ),
             ],
           ),
@@ -227,7 +233,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 SizedBox(
                   width: width,
                   child: _statCard(
-                    'Healthy predictions',
+                    strings.t('mobile.dashboard_healthy'),
                     '${data.healthyPredictions}',
                     Icons.eco_outlined,
                     AppTheme.green,
@@ -236,7 +242,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 SizedBox(
                   width: width,
                   child: _statCard(
-                    'Disease predictions',
+                    strings.t('mobile.dashboard_disease'),
                     '${data.diseasePredictions}',
                     Icons.warning_amber_rounded,
                     const Color(0xFF9A5B18),
@@ -245,7 +251,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 SizedBox(
                   width: width,
                   child: _statCard(
-                    'Average confidence',
+                    strings.t('mobile.dashboard_confidence'),
                     data.averageConfidence == null
                         ? '--'
                         : '${data.averageConfidence!.toStringAsFixed(2)}%',
@@ -256,7 +262,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 SizedBox(
                   width: width,
                   child: _statCard(
-                    'Unclassified scans',
+                    strings.t('mobile.dashboard_unclassified'),
                     '${data.unclassifiedScans}',
                     Icons.help_outline,
                     const Color(0xFF607466),
@@ -270,29 +276,44 @@ class _DashboardScreenState extends State<DashboardScreen> {
         _chart(data.dailyActivity),
         const SizedBox(height: 16),
         if (data.totalScans == 0)
-          const Text('No saved scans yet.', textAlign: TextAlign.center),
+          Text(
+            strings.t('mobile.dashboard_empty'),
+            textAlign: TextAlign.center,
+          ),
         const SizedBox(height: 8),
         Text(
-          'Confidence is based on '
-          '${data.confidenceSampleCount} predictions. '
-          'It is not model accuracy or a confirmed diagnosis.',
+          strings.t('mobile.dashboard_confidence_note', {
+            'count': data.confidenceSampleCount,
+          }),
           style: const TextStyle(fontSize: 12, color: Color(0xFF607466)),
         ),
       ],
     );
   }
 
+  String _localizedError(AppStrings strings, String error) {
+    if (strings.language == 'en') return error;
+    return switch (error) {
+      'Invalid statistics response.' => strings.t(
+        'mobile.dashboard_invalid_statistics',
+      ),
+      'Invalid dashboard data.' => strings.t('mobile.dashboard_invalid_data'),
+      _ => strings.t('mobile.dashboard_load_failed'),
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
+    final strings = AppStrings.of(context);
     return RefreshIndicator(
       onRefresh: _load,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(20),
         children: [
-          const Text(
-            'Farmer dashboard',
-            style: TextStyle(
+          Text(
+            strings.t('mobile.dashboard_farmer'),
+            style: const TextStyle(
               fontSize: 14,
               color: AppTheme.green,
               fontWeight: FontWeight.w600,
@@ -300,7 +321,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Welcome, ${widget.fullName}',
+            strings.t('mobile.dashboard_welcome_name', {
+              'name': widget.fullName,
+            }),
             style: const TextStyle(
               color: AppTheme.forest,
               fontSize: 26,
@@ -316,9 +339,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
           else if (_error != null)
             Column(
               children: [
-                Text(_error!),
+                Text(_localizedError(strings, _error!)),
                 const SizedBox(height: 16),
-                FilledButton(onPressed: _load, child: const Text('Try again')),
+                FilledButton(
+                  onPressed: _load,
+                  child: Text(strings.t('mobile.dashboard_retry')),
+                ),
               ],
             )
           else if (_statistics != null)

@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/app_strings.dart';
+import '../l10n/disease_localization.dart';
 import '../models/disease_detection_result.dart';
 import '../models/plant_care_recommendation.dart';
 import '../theme/app_theme.dart';
@@ -55,19 +57,20 @@ class PlantCareCard extends StatelessWidget {
     );
   }
 
-  String _priorityLabel(PlantCareRecommendation care) {
+  String _priorityLabel(AppStrings strings, PlantCareRecommendation care) {
     switch (care.priority) {
       case 'prompt_expert_review':
-        return 'Prompt expert review recommended';
+        return strings.t('mobile.disease_priority_prompt');
       case 'routine_monitoring':
-        return 'Routine plant monitoring';
+        return strings.t('mobile.disease_priority_routine');
       default:
-        return 'Confirm suspected condition';
+        return strings.t('mobile.disease_priority_confirm');
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppStrings.of(context);
     late final PlantCareRecommendation care;
 
     try {
@@ -76,16 +79,17 @@ class PlantCareCard extends StatelessWidget {
         expectedClassName: className,
       );
     } on FormatException {
-      return const Card(
+      return Card(
         child: Padding(
-          padding: EdgeInsets.all(20),
-          child: Text(
-            'Plant care guidance is unavailable. '
-            'Consult a qualified local agricultural adviser.',
-          ),
+          padding: const EdgeInsets.all(20),
+          child: Text(strings.t('mobile.disease_care_unavailable')),
         ),
       );
     }
+
+    final localization = DiseaseLocalization(strings.language);
+    final translated = localization.translatedCare(care);
+    final common = translated == null ? null : localization.common;
 
     return Card(
       child: Padding(
@@ -93,15 +97,19 @@ class PlantCareCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Plant care recommendations',
-              style: TextStyle(
+            Text(
+              strings.t('mobile.disease_care_heading'),
+              style: const TextStyle(
                 fontSize: 23,
                 fontWeight: FontWeight.bold,
                 color: AppTheme.forest,
               ),
             ),
             const SizedBox(height: 14),
+            if (localization.isNativeLanguage && translated == null) ...[
+              Text(strings.t('mobile.disease_translation_unavailable')),
+              const SizedBox(height: 12),
+            ],
 
             Container(
               width: double.infinity,
@@ -111,7 +119,7 @@ class PlantCareCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Text(
-                _priorityLabel(care),
+                _priorityLabel(strings, care),
                 style: const TextStyle(
                   fontWeight: FontWeight.bold,
                   color: AppTheme.forest,
@@ -123,16 +131,22 @@ class PlantCareCard extends StatelessWidget {
 
             _section(
               care.status == 'healthy'
-                  ? 'Model classification'
-                  : 'Common symptoms',
-              care.symptoms,
+                  ? strings.t('mobile.disease_care_classification')
+                  : strings.t('mobile.disease_care_symptoms'),
+              translated?.symptoms ?? care.symptoms,
             ),
 
-            _section(care.managementHeading, care.management),
+            _section(
+              common?.managementHeading ?? care.managementHeading,
+              translated?.management ?? care.management,
+            ),
 
-            _section('Prevention', care.prevention),
+            _section(
+              strings.t('mobile.disease_care_prevention'),
+              translated?.prevention ?? care.prevention,
+            ),
 
-            _heading('Source references'),
+            _heading(strings.t('mobile.disease_care_sources')),
             const SizedBox(height: 12),
 
             for (final source in care.sources)
@@ -159,15 +173,15 @@ class PlantCareCard extends StatelessWidget {
 
             const Divider(height: 28),
 
-            _heading('Local agricultural guidance'),
+            _heading(strings.t('mobile.disease_care_local')),
             const SizedBox(height: 10),
-            Text(care.localGuidance),
+            Text(common?.localGuidance ?? care.localGuidance),
 
             const SizedBox(height: 20),
 
-            _heading('Chemical safety'),
+            _heading(strings.t('mobile.disease_care_chemical')),
             const SizedBox(height: 10),
-            Text(care.chemicalGuidance),
+            Text(common?.chemicalGuidance ?? care.chemicalGuidance),
 
             const SizedBox(height: 20),
 
@@ -181,20 +195,27 @@ class PlantCareCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Important information',
-                    style: TextStyle(
+                  Text(
+                    strings.t('mobile.disease_care_important'),
+                    style: const TextStyle(
                       fontWeight: FontWeight.bold,
                       color: AppTheme.forest,
                     ),
                   ),
                   const SizedBox(height: 10),
-                  Text(care.disclaimer, style: const TextStyle(fontSize: 13)),
+                  Text(
+                    common?.disclaimer ?? care.disclaimer,
+                    style: const TextStyle(fontSize: 13),
+                  ),
                   const SizedBox(height: 14),
                   Text(
-                    care.reviewStatus == 'source_based_draft_pending_local_agricultural_expert_review'
-                        ? 'Local agricultural expert review is pending.'
-                        : 'Review status: ${care.reviewStatus.replaceAll('_', ' ')}',
+                    care.reviewStatus ==
+                            'source_based_draft_pending_local_agricultural_expert_review'
+                        ? (common?.reviewNotice ??
+                              strings.t('mobile.disease_care_review_pending'))
+                        : strings.t('mobile.disease_care_review_status', {
+                            'status': care.reviewStatus.replaceAll('_', ' '),
+                          }),
                     style: const TextStyle(fontSize: 13),
                   ),
                 ],

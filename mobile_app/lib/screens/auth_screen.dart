@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show AutofillHints, TextInput;
 
+import '../l10n/app_strings.dart';
+import '../widgets/language_selector.dart';
 import '../services/api_client.dart';
 import '../theme/app_theme.dart';
 import '../widgets/password_length_guide.dart';
@@ -143,6 +145,7 @@ class _AuthScreenState extends State<AuthScreen> {
     bool toggle = false,
     Iterable<String>? autofillHints,
   }) {
+    final strings = AppStrings.of(context);
     final isConfirmation = id == 'confirmPassword';
 
     final visible = isConfirmation ? _confirmVisible : _visible;
@@ -164,9 +167,15 @@ class _AuthScreenState extends State<AuthScreen> {
           prefixIcon: Icon(icon),
           suffixIcon: toggle
               ? IconButton(
-                  tooltip: visible
-                      ? 'Hide ${label.toLowerCase()}'
-                      : 'Show ${label.toLowerCase()}',
+                  tooltip: strings.t(
+                    isConfirmation
+                        ? (visible
+                              ? 'mobile.hide_confirm'
+                              : 'mobile.show_confirm')
+                        : (visible
+                              ? 'mobile.hide_password'
+                              : 'mobile.show_password'),
+                  ),
                   onPressed: _busy
                       ? null
                       : () {
@@ -188,6 +197,7 @@ class _AuthScreenState extends State<AuthScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppStrings.of(context);
     return Scaffold(
       body: SafeArea(
         child: Center(
@@ -198,6 +208,11 @@ class _AuthScreenState extends State<AuthScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  if (AppLanguageScope.maybeOf(context) != null)
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: LanguageMenuButton(enabled: !_busy),
+                    ),
                   Center(
                     child: Container(
                       width: 80,
@@ -224,8 +239,8 @@ class _AuthScreenState extends State<AuthScreen> {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  const Text(
-                    'Smarter farming. Healthier plants.',
+                  Text(
+                    strings.t('mobile.tagline'),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 30),
@@ -245,8 +260,8 @@ class _AuthScreenState extends State<AuthScreen> {
                           children: [
                             Text(
                               _register
-                                  ? 'Create your account'
-                                  : 'Welcome back',
+                                  ? strings.t('mobile.create_title')
+                                  : strings.t('mobile.welcome'),
                               style: const TextStyle(
                                 fontSize: 24,
                                 fontWeight: FontWeight.bold,
@@ -257,20 +272,20 @@ class _AuthScreenState extends State<AuthScreen> {
                             if (_register)
                               _field(
                                 id: 'fullName',
-                                label: 'Full name',
+                                label: strings.t('mobile.full_name'),
                                 controller: _name,
                                 icon: Icons.person_outline,
                                 validator: (value) {
                                   final name = value?.trim() ?? '';
 
                                   return name.isEmpty || name.runes.length > 100
-                                      ? 'Enter a valid full name'
+                                      ? strings.t('mobile.invalid_name')
                                       : null;
                                 },
                               ),
                             _field(
                               id: 'email',
-                              label: 'Email address',
+                              label: strings.t('mobile.email'),
                               controller: _email,
                               icon: Icons.email_outlined,
                               email: true,
@@ -288,13 +303,13 @@ class _AuthScreenState extends State<AuthScreen> {
 
                                 return !email.contains('@') ||
                                         email.length > 255
-                                    ? 'Enter a valid email'
+                                    ? strings.t('mobile.invalid_email')
                                     : null;
                               },
                             ),
                             _field(
                               id: 'password',
-                              label: 'Password',
+                              label: strings.t('mobile.password'),
                               controller: _password,
                               icon: Icons.lock_outline,
                               secret: true,
@@ -307,12 +322,12 @@ class _AuthScreenState extends State<AuthScreen> {
 
                                 if (_register &&
                                     (length < 15 || length > 128)) {
-                                  return 'Use 15 to 128 characters';
+                                  return strings.t('mobile.password_policy');
                                 }
 
                                 if (!_register &&
                                     (length == 0 || length > 128)) {
-                                  return 'Enter your password';
+                                  return strings.t('mobile.enter_password');
                                 }
 
                                 return null;
@@ -325,7 +340,7 @@ class _AuthScreenState extends State<AuthScreen> {
                             if (_register)
                               _field(
                                 id: 'confirmPassword',
-                                label: 'Confirm password',
+                                label: strings.t('mobile.confirm'),
                                 controller: _confirm,
                                 icon: Icons.lock_outline,
                                 secret: true,
@@ -334,7 +349,7 @@ class _AuthScreenState extends State<AuthScreen> {
                                   AutofillHints.newPassword,
                                 ],
                                 validator: (value) => value != _password.text
-                                    ? 'Passwords do not match'
+                                    ? strings.t('mobile.mismatch')
                                     : null,
                               ),
                             FilledButton(
@@ -349,13 +364,15 @@ class _AuthScreenState extends State<AuthScreen> {
                                       ),
                                     )
                                   : Text(
-                                      _register ? 'Create account' : 'Sign in',
+                                      _register
+                                          ? strings.t('mobile.create')
+                                          : strings.t('mobile.sign_in'),
                                     ),
                             ),
                             if (_message != null) ...[
                               const SizedBox(height: 14),
                               Text(
-                                _message!,
+                                strings.authMessage(_message!),
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   color: _error
@@ -369,8 +386,8 @@ class _AuthScreenState extends State<AuthScreen> {
                               onPressed: _busy ? null : _switchMode,
                               child: Text(
                                 _register
-                                    ? 'Already have an account? Sign in'
-                                    : 'New to AgroCare AI? Register',
+                                    ? strings.t('mobile.has_account')
+                                    : strings.t('mobile.new_account'),
                               ),
                             ),
                           ],

@@ -1,19 +1,28 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'l10n/app_strings.dart';
+import 'l10n/language_preference.dart';
+import 'widgets/language_selector.dart';
 import 'services/api_client.dart';
 import 'screens/auth_screen.dart';
 import 'screens/home_screen.dart';
 import 'theme/app_theme.dart';
 
 void main() {
-  runApp(const AgroCareApp());
+  runApp(const AgroCareApp(languagePreference: SharedLanguagePreference()));
 }
 
 class AgroCareApp extends StatefulWidget {
   final ApiClient? api;
   final String? apiBaseUrl;
+  final LanguagePreference? languagePreference;
 
-  const AgroCareApp({super.key, this.api, this.apiBaseUrl});
+  const AgroCareApp({
+    super.key,
+    this.api,
+    this.apiBaseUrl,
+    this.languagePreference,
+  });
 
   @override
   State<AgroCareApp> createState() => _AgroCareAppState();
@@ -26,6 +35,12 @@ class _AgroCareAppState extends State<AgroCareApp> {
   Map<String, dynamic>? _user;
   String? _message;
   bool _loggingOut = false;
+  String _language = 'en';
+  bool _loadingLanguage = false;
+  bool _needsLanguage = false;
+  bool _savingLanguage = false;
+  bool _languagePersisted = false;
+  final _messenger = GlobalKey<ScaffoldMessengerState>();
 
   @override
   void initState() {
@@ -35,6 +50,60 @@ class _AgroCareAppState extends State<AgroCareApp> {
       _apiConfigured = true;
     } on ApiException {
       _apiConfigured = false;
+    }
+    if (widget.languagePreference != null) {
+      _loadingLanguage = true;
+      _restoreLanguage();
+    }
+  }
+
+  Future<void> _restoreLanguage() async {
+    String? saved;
+    try {
+      saved = await widget.languagePreference!.read();
+    } catch (_) {
+      // A storage failure must not prevent the user opening the app.
+    }
+    if (!mounted) return;
+    setState(() {
+      _loadingLanguage = false;
+      _needsLanguage = !AppStrings.supports(saved);
+      if (!_needsLanguage) {
+        _language = saved!;
+        _languagePersisted = true;
+      }
+    });
+  }
+
+  Future<void> _changeLanguage(String language) async {
+    if (_savingLanguage || !AppStrings.supports(language)) return;
+    if (!_needsLanguage && _languagePersisted && language == _language) return;
+
+    setState(() => _savingLanguage = true);
+    var saved = true;
+    try {
+      await widget.languagePreference!.write(language);
+    } catch (_) {
+      saved = false;
+    }
+    if (!mounted) return;
+
+    setState(() {
+      _language = language;
+      _needsLanguage = false;
+      _savingLanguage = false;
+      _languagePersisted = saved;
+    });
+
+    if (!saved) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _messenger.currentState?.showSnackBar(
+          SnackBar(
+            content: Text(AppStrings(_language).t('mobile.save_failed')),
+          ),
+        );
+      });
     }
   }
 
@@ -84,29 +153,50 @@ class _AgroCareAppState extends State<AgroCareApp> {
       title: 'AgroCare AI',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
-      home: !_apiConfigured
-          ? const Scaffold(
+      locale: Locale(_language),
+      supportedLocales: AppStrings.supportedLocales,
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      scaffoldMessengerKey: _messenger,
+      builder: (context, child) {
+        final content = child ?? const SizedBox.shrink();
+        if (widget.languagePreference == null) return content;
+        return AppLanguageScope(
+          language: _language,
+          busy: _savingLanguage,
+          onChanged: _changeLanguage,
+          child: content,
+        );
+      },
+      home: _loadingLanguage
+          ? const Scaffold(body: Center(child: CircularProgressIndicator()))
+          : _needsLanguage
+          ? LanguageSetupScreen(
+              busy: _savingLanguage,
+              onSelected: _changeLanguage,
+            )
+          : !_apiConfigured
+          ? Scaffold(
+              appBar: AppBar(actions: const [LanguageMenuButton()]),
               body: SafeArea(
                 child: Center(
                   child: Padding(
-                    padding: EdgeInsets.all(24),
+                    padding: const EdgeInsets.all(24),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.settings_outlined, size: 48),
-                        SizedBox(height: 20),
+                        const Icon(Icons.settings_outlined, size: 48),
+                        const SizedBox(height: 20),
                         Text(
-                          'Configuration required',
+                          AppStrings(_language).t('mobile.configuration'),
                           textAlign: TextAlign.center,
-                          style: TextStyle(
+                          style: const TextStyle(
                             fontSize: 24,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-                        SizedBox(height: 12),
+                        const SizedBox(height: 12),
                         Text(
-                          'A valid server address is required. '
-                          'Please contact the AgroCare AI administrator.',
+                          AppStrings(_language).t('mobile.configuration_help'),
                           textAlign: TextAlign.center,
                         ),
                       ],

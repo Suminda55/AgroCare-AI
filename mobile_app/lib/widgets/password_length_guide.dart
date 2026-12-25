@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/app_strings.dart';
 import '../theme/app_theme.dart';
 
 class PasswordLengthGuide extends StatelessWidget {
@@ -9,6 +10,7 @@ class PasswordLengthGuide extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppStrings.of(context);
     return ValueListenableBuilder<TextEditingValue>(
       valueListenable: controller,
       builder: (context, value, child) {
@@ -17,10 +19,10 @@ class PasswordLengthGuide extends StatelessWidget {
         final valid = length >= 15 && length <= 128;
 
         final message = length > 128
-            ? 'Maximum length is 128 characters.'
+            ? strings.t('mobile.password_maximum')
             : valid
-            ? '$length characters - length requirement met'
-            : '$length / 15 minimum characters';
+            ? strings.t('mobile.password_valid', {'length': length})
+            : strings.t('mobile.password_minimum', {'length': length});
 
         return Container(
           width: double.infinity,
@@ -55,11 +57,9 @@ class PasswordLengthGuide extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 9),
-              const Text(
-                'Try a few unrelated words you can remember. '
-                'Spaces are allowed. Avoid personal information '
-                'and passwords you use elsewhere.',
-                style: TextStyle(fontSize: 12),
+              Text(
+                strings.t('mobile.password_advice'),
+                style: const TextStyle(fontSize: 12),
               ),
             ],
           ),

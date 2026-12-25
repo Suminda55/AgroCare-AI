@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/app_strings.dart';
+import '../l10n/scan_presentation.dart';
 import '../models/scan_history.dart';
 import '../services/api_client.dart';
 import '../theme/app_theme.dart';
@@ -144,16 +146,24 @@ class _ScanHistoryScreenState extends State<ScanHistoryScreen> {
   }
 
   String _filterLabel(ScanPredictionFilter filter) {
+    final strings = AppStrings.of(context);
     return switch (filter) {
-      ScanPredictionFilter.all => 'All',
-      ScanPredictionFilter.healthy => 'Healthy',
-      ScanPredictionFilter.disease => 'Disease',
-      ScanPredictionFilter.unclassified => 'Unclassified',
+      ScanPredictionFilter.all => strings.t('mobile.history_filter_all'),
+      ScanPredictionFilter.healthy => strings.t(
+        'mobile.history_filter_healthy',
+      ),
+      ScanPredictionFilter.disease => strings.t(
+        'mobile.history_filter_disease',
+      ),
+      ScanPredictionFilter.unclassified => strings.t(
+        'mobile.history_unclassified',
+      ),
     };
   }
 
   String _dateLabel(DateTime? date) {
-    if (date == null) return 'Date unavailable';
+    final strings = AppStrings.of(context);
+    if (date == null) return strings.t('mobile.date_unavailable');
 
     String two(int value) => value.toString().padLeft(2, '0');
 
@@ -175,6 +185,7 @@ class _ScanHistoryScreenState extends State<ScanHistoryScreen> {
   }
 
   Widget _scanCard(ScanHistoryEntry scan) {
+    final strings = AppStrings.of(context);
     final color = switch (scan.status) {
       ScanPredictionStatus.healthy => AppTheme.green,
       ScanPredictionStatus.disease => const Color(0xFFB36B16),
@@ -182,9 +193,11 @@ class _ScanHistoryScreenState extends State<ScanHistoryScreen> {
     };
 
     final status = switch (scan.status) {
-      ScanPredictionStatus.healthy => 'Model predicts healthy',
-      ScanPredictionStatus.disease => 'Suspected condition',
-      ScanPredictionStatus.unclassified => 'Unclassified',
+      ScanPredictionStatus.healthy => strings.t('mobile.disease_healthy'),
+      ScanPredictionStatus.disease => strings.t('mobile.history_suspected'),
+      ScanPredictionStatus.unclassified => strings.t(
+        'mobile.history_unclassified',
+      ),
     };
 
     final icon = switch (scan.status) {
@@ -219,12 +232,12 @@ class _ScanHistoryScreenState extends State<ScanHistoryScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Scan #${scan.scanId}',
+                        strings.t('mobile.scan_id', {'id': scan.scanId}),
                         style: const TextStyle(fontSize: 12),
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        scan.displayName,
+                        localizedScanLabel(strings, scan),
                         style: const TextStyle(
                           fontSize: 17,
                           fontWeight: FontWeight.bold,
@@ -233,6 +246,10 @@ class _ScanHistoryScreenState extends State<ScanHistoryScreen> {
                       ),
                       const SizedBox(height: 6),
                       Text(status, style: TextStyle(color: color)),
+                      if (scanTranslationMissing(strings, scan))
+                        Text(
+                          strings.t('mobile.disease_translation_unavailable'),
+                        ),
                     ],
                   ),
                 ),
@@ -249,8 +266,10 @@ class _ScanHistoryScreenState extends State<ScanHistoryScreen> {
                 ),
                 Text(
                   confidence == null
-                      ? 'Confidence unavailable'
-                      : 'Confidence: ${confidence.toStringAsFixed(2)}%',
+                      ? strings.t('mobile.confidence_unavailable')
+                      : strings.t('mobile.history_confidence', {
+                          'value': confidence.toStringAsFixed(2),
+                        }),
                   style: TextStyle(
                     fontSize: 13,
                     color: color,
@@ -265,7 +284,7 @@ class _ScanHistoryScreenState extends State<ScanHistoryScreen> {
               child: OutlinedButton.icon(
                 onPressed: () => _openReport(scan.scanId),
                 icon: const Icon(Icons.description_outlined),
-                label: const Text('View Report'),
+                label: Text(strings.t('mobile.history_view')),
               ),
             ),
           ],
@@ -276,6 +295,7 @@ class _ScanHistoryScreenState extends State<ScanHistoryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppStrings.of(context);
     final reportId = _selectedReportId;
 
     if (reportId != null && widget.active) {
@@ -300,16 +320,16 @@ class _ScanHistoryScreenState extends State<ScanHistoryScreen> {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(20),
         children: [
-          const Text(
-            'Scan History',
-            style: TextStyle(
+          Text(
+            strings.t('mobile.history_title'),
+            style: const TextStyle(
               fontSize: 28,
               fontWeight: FontWeight.bold,
               color: AppTheme.forest,
             ),
           ),
           const SizedBox(height: 8),
-          const Text('Review and search your saved plant scans.'),
+          Text(strings.t('mobile.history_intro')),
           const SizedBox(height: 22),
 
           TextField(
@@ -318,10 +338,10 @@ class _ScanHistoryScreenState extends State<ScanHistoryScreen> {
             maxLength: 80,
             textInputAction: TextInputAction.search,
             onSubmitted: (_) => _search(),
-            decoration: const InputDecoration(
-              labelText: 'Crop, disease or scan ID',
-              prefixIcon: Icon(Icons.search),
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: strings.t('mobile.history_search_hint'),
+              prefixIcon: const Icon(Icons.search),
+              border: const OutlineInputBorder(),
               counterText: '',
             ),
           ),
@@ -334,13 +354,13 @@ class _ScanHistoryScreenState extends State<ScanHistoryScreen> {
                 child: FilledButton.icon(
                   onPressed: _loading ? null : () => _search(),
                   icon: const Icon(Icons.search),
-                  label: const Text('Search'),
+                  label: Text(strings.t('mobile.history_search')),
                 ),
               ),
               const SizedBox(width: 10),
               OutlinedButton(
                 onPressed: _loading ? null : _clear,
-                child: const Text('Clear'),
+                child: Text(strings.t('mobile.history_clear')),
               ),
             ],
           ),
@@ -364,7 +384,7 @@ class _ScanHistoryScreenState extends State<ScanHistoryScreen> {
 
           Row(
             children: [
-              const Expanded(child: Text('Results per page')),
+              Expanded(child: Text(strings.t('mobile.history_page_size'))),
               DropdownButton<int>(
                 value: _pageSize,
                 items: [
@@ -397,11 +417,15 @@ class _ScanHistoryScreenState extends State<ScanHistoryScreen> {
                 padding: const EdgeInsets.all(20),
                 child: Column(
                   children: [
-                    Text(_error!),
+                    Text(
+                      strings.language == 'en'
+                          ? _error!
+                          : strings.t('mobile.history_error'),
+                    ),
                     const SizedBox(height: 12),
                     OutlinedButton(
                       onPressed: () => _load(page: _requestedPage),
-                      child: const Text('Try again'),
+                      child: Text(strings.t('mobile.dashboard_retry')),
                     ),
                   ],
                 ),
@@ -410,7 +434,7 @@ class _ScanHistoryScreenState extends State<ScanHistoryScreen> {
 
           if (data != null) ...[
             Text(
-              '${data.totalCount} matching scans',
+              strings.t('mobile.history_matches', {'count': data.totalCount}),
               style: const TextStyle(
                 fontWeight: FontWeight.w600,
                 color: AppTheme.forest,
@@ -420,9 +444,9 @@ class _ScanHistoryScreenState extends State<ScanHistoryScreen> {
             const SizedBox(height: 12),
 
             if (data.scans.isEmpty)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 35),
-                child: Center(child: Text('No matching scans found.')),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 35),
+                child: Center(child: Text(strings.t('mobile.history_empty'))),
               ),
 
             for (final scan in data.scans) _scanCard(scan),
@@ -435,13 +459,16 @@ class _ScanHistoryScreenState extends State<ScanHistoryScreen> {
                   onPressed: data.hasPrevious
                       ? () => _load(page: data.page - 1)
                       : null,
-                  child: const Text('Prev'),
+                  child: Text(strings.t('mobile.history_previous')),
                 ),
                 Expanded(
                   child: Text(
                     data.totalPages == 0
-                        ? 'No pages'
-                        : 'Page ${data.page} of ${data.totalPages}',
+                        ? strings.t('mobile.history_no_pages')
+                        : strings.t('mobile.history_page', {
+                            'page': data.page,
+                            'total': data.totalPages,
+                          }),
                     textAlign: TextAlign.center,
                   ),
                 ),
@@ -449,16 +476,16 @@ class _ScanHistoryScreenState extends State<ScanHistoryScreen> {
                   onPressed: data.hasNext
                       ? () => _load(page: data.page + 1)
                       : null,
-                  child: const Text('Next'),
+                  child: Text(strings.t('mobile.history_next')),
                 ),
               ],
             ),
 
             const SizedBox(height: 20),
 
-            const Text(
-              'Saved predictions are not confirmed diagnoses.',
-              style: TextStyle(fontSize: 12),
+            Text(
+              strings.t('mobile.history_note'),
+              style: const TextStyle(fontSize: 12),
               textAlign: TextAlign.center,
             ),
           ],
