@@ -1,3 +1,33 @@
+class AuthUiError extends Error {
+    constructor(key) {
+        super(key);
+        this.key = key;
+    }
+}
+
+function authErrorKey(message, status) {
+    if (status === 413) return "auth.request_too_large";
+    if (status === 429) return "auth.too_many_requests";
+    if (status === 503) return "auth.unavailable";
+
+    const messages = new Map([
+        ["Invalid request", "auth.invalid_input"],
+        ["Invalid input", "auth.invalid_input"],
+        ["Invalid email address", "auth.invalid_email"],
+        ["All fields are required", "auth.required"],
+        ["Name or email is too long", "auth.too_long"],
+        ["Password must contain 15 to 128 characters",
+            "auth.password_policy"],
+        ["Email already registered", "auth.email_registered"],
+        ["Unable to register user", "auth.register_failed"],
+        ["Invalid email or password", "auth.invalid_credentials"]
+    ]);
+
+    return messages.get(message) || "auth.failed";
+}
+
+let currentAuthMessage = null;
+
 async function authRequest(endpoint, userData) {
     let response;
 
@@ -15,7 +45,7 @@ async function authRequest(endpoint, userData) {
             body: JSON.stringify(userData)
         });
     } catch (_) {
-        throw new Error("Unable to connect to AgroCare AI.");
+        throw new AuthUiError("auth.connection_failed");
     }
 
     let data;
@@ -23,26 +53,24 @@ async function authRequest(endpoint, userData) {
     try {
         data = await response.json();
     } catch (_) {
-        throw new Error("Invalid server response.");
+        throw new AuthUiError("auth.invalid_response");
     }
 
     if (!response.ok || data?.success !== true) {
-        const message = data?.message;
-
-        throw new Error(
-            typeof message === "string" && message.length <= 200
-                ? message
-                : "Authentication request failed."
+        throw new AuthUiError(
+            authErrorKey(data?.message, response.status)
         );
     }
 
     return data;
 }
 
-function showMessage(message, type) {
+function showMessage(key, type) {
+    currentAuthMessage = { key, type };
+
     const messageBox = document.getElementById("message");
 
-    messageBox.textContent = message;
+    messageBox.textContent = window.AgroCareI18n.t(key);
     messageBox.className = type;
 }
 
@@ -83,7 +111,7 @@ if (registerForm) {
 
         if (length < 15 || length > 128) {
             showMessage(
-                "Use 15 to 128 characters.",
+                "auth.password_policy",
                 "error"
             );
 
@@ -91,7 +119,7 @@ if (registerForm) {
         }
 
         if (password !== confirmation) {
-            showMessage("Passwords do not match", "error");
+            showMessage("auth.password_mismatch", "error");
             return;
         }
 
@@ -109,13 +137,18 @@ if (registerForm) {
             window.AgroCarePasswordUI?.resetForm(registerForm);
 
             showMessage(
-                "Account created. You can now sign in.",
+                "auth.created",
                 "success"
             );
 
         } catch (error) {
             window.AgroCarePasswordUI?.resetForm(registerForm, true);
-            showMessage(error.message, "error");
+            showMessage(
+                error instanceof AuthUiError
+                    ? error.key
+                    : "auth.failed",
+                "error"
+            );
 
         } finally {
             setAuthBusy(registerForm, false);
@@ -138,7 +171,7 @@ if (loginForm) {
         const length = Array.from(password).length;
 
         if (length === 0 || length > 128) {
-            showMessage("Enter a valid password.", "error");
+            showMessage("auth.valid_password", "error");
             return;
         }
 
@@ -150,15 +183,70 @@ if (loginForm) {
                 password: password
             });
 
-            showMessage("Login successful.", "success");
+            showMessage("auth.login_success", "success");
 
             window.location.assign("dashboard.html");
 
         } catch (error) {
             window.AgroCarePasswordUI?.resetForm(loginForm, true);
-            showMessage(error.message, "error");
+            showMessage(
+                error instanceof AuthUiError
+                    ? error.key
+                    : "auth.failed",
+                "error"
+            );
 
             setAuthBusy(loginForm, false);
         }
     });
 }
+
+
+for (const form of [registerForm, loginForm]) {
+    if (!form) continue;
+
+    form.addEventListener("invalid", event => {
+        const input = event.target;
+
+        if (!(input instanceof HTMLInputElement)) return;
+
+        input.setCustomValidity("");
+
+        if (input.validity.valueMissing) {
+            input.setCustomValidity(
+                window.AgroCareI18n.t("auth.required")
+            );
+        } else if (input.validity.typeMismatch) {
+            input.setCustomValidity(
+                window.AgroCareI18n.t("auth.invalid_email")
+            );
+        } else if (!input.validity.valid) {
+            input.setCustomValidity(
+                window.AgroCareI18n.t("auth.invalid_input")
+            );
+        }
+    }, true);
+
+    form.addEventListener("input", event => {
+        if (event.target instanceof HTMLInputElement) {
+            event.target.setCustomValidity("");
+        }
+    });
+}
+
+window.addEventListener("agrocare:languagechange", () => {
+    if (currentAuthMessage) {
+        showMessage(
+            currentAuthMessage.key,
+            currentAuthMessage.type
+        );
+    }
+
+    for (const form of [registerForm, loginForm]) {
+        if (!form) continue;
+
+        for (const input of form.querySelectorAll("input")) {
+            input.setCustomValidity("");
+        }
+    }
+});

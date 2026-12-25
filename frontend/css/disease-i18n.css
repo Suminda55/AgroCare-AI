@@ -1,0 +1,85 @@
+.localized-file-control {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin: 16px 0;
+    text-align: left;
+}
+
+.localized-file-control input[hidden] {
+    display: none !important;
+}
+
+.localized-file-control #choosePlantImage {
+    margin: 0;
+    min-width: 0;
+    width: auto;
+}
+
+.localized-file-control #plantImageName {
+    min-width: 0;
+    flex: 1 1 120px;
+    overflow-wrap: anywhere;
+}
+
+.translation-notice {
+    padding: 10px 12px;
+    background: #fff4da;
+    color: #513600;
+    border: 1px solid #e0c88e;
+    border-radius: 8px;
+}
+
+.translation-notice[hidden] {
+    display: none !important;
+}
+
+.supported-crops {
+    margin: 18px 0 8px;
+    border: 1px solid #c8dbcb;
+    border-radius: 12px;
+    background: #f3f8f2;
+    text-align: left;
+}
+.supported-crops summary {
+    padding: 14px 16px;
+    cursor: pointer;
+    color: #173c25;
+    font-weight: 700;
+}
+.supported-crops summary:focus-visible {
+    outline: 2px solid #2e7d32;
+    outline-offset: 3px;
+}
+.supported-crops-content {
+    padding: 0 16px 16px;
+}
+.supported-crops-content h3 {
+    font-size: 1rem;
+    margin: 12px 0 8px;
+    color: #173c25;
+}
+.supported-crops-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 8px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+.supported-crops-list li {
+    background: #fff;
+    border: 1px solid #dce8dd;
+    border-radius: 8px;
+    padding: 8px 10px;
+    overflow-wrap: anywhere;
+    color: #173c25;
+}
+.upload-container .supported-crops-note {
+    font-size: 0.88rem;
+    line-height: 1.6;
+    text-align: left;
+    color: #465247;
+    margin: 10px 0 14px;
+}

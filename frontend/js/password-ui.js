@@ -1,6 +1,18 @@
 (function () {
     "use strict";
 
+    function t(key, values = {}) {
+        return window.AgroCareI18n.t(key, values);
+    }
+
+    const fieldLabels = new Map([
+        ["password", "auth.password"],
+        ["confirm password", "auth.confirm_password"],
+        ["current password", "password.current"],
+        ["new password", "password.new"],
+        ["confirm new password", "password.confirm_new"]
+    ]);
+
     function getInput(button) {
         const input = document.getElementById(
             button.dataset.passwordToggle
@@ -14,7 +26,7 @@
     function setVisibility(button, input, visible) {
         input.type = visible ? "text" : "password";
 
-        button.textContent = visible ? "Hide" : "Show";
+        button.textContent = t(visible ? "password.hide" : "password.show");
 
         button.setAttribute(
             "aria-pressed",
@@ -23,9 +35,18 @@
 
         const label = button.dataset.passwordLabel || "password";
 
+        const field = t(
+            fieldLabels.get(label) || "auth.password"
+        );
+
         button.setAttribute(
             "aria-label",
-            `${visible ? "Hide" : "Show"} ${label}`
+            t(
+                visible
+                    ? "password.hide_field"
+                    : "password.show_field",
+                { field }
+            )
         );
     }
 
@@ -47,13 +68,13 @@
         status.classList.toggle("invalid", length > 128);
 
         if (length > 128) {
-            status.textContent = "Maximum length is 128 characters.";
+            status.textContent = t("password.maximum");
         } else if (valid) {
             status.textContent =
-                `${length} characters - length requirement met`;
+                t("password.valid", { length });
         } else {
             status.textContent =
-                `${length} / 15 minimum characters`;
+                t("password.minimum", { length });
         }
     }
 
@@ -120,6 +141,35 @@
 
         updateGuide(guide);
     }
+
+    function refreshLanguage() {
+        for (const button of document.querySelectorAll(
+            "[data-password-toggle]"
+        )) {
+            const input = getInput(button);
+
+            if (input) {
+                setVisibility(
+                    button,
+                    input,
+                    input.type === "text"
+                );
+            }
+        }
+
+        for (const guide of document.querySelectorAll(
+            "[data-password-guide]"
+        )) {
+            updateGuide(guide);
+        }
+    }
+
+    window.addEventListener(
+        "agrocare:languagechange",
+        refreshLanguage
+    );
+
+    refreshLanguage();
 
     window.AgroCarePasswordUI = Object.freeze({
         resetForm

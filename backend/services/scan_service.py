@@ -1,4 +1,3 @@
-
 import math
 
 from models.scan_model import (
@@ -309,6 +308,15 @@ def search_scan_history(
         supported - set(healthy_labels)
     )
 
+    search_options = {}
+    if any(
+        "\u0d80" <= char <= "\u0dff" or "\u0b80" <= char <= "\u0bff"
+        for char in search
+    ):
+        from services.disease_localization_service import matching_class_names
+
+        search_options["localized_labels"] = matching_class_names(search)
+
     scans, total = search_scans_by_user(
         user_id,
         search,
@@ -316,7 +324,8 @@ def search_scan_history(
         page,
         page_size,
         healthy_labels,
-        disease_labels
+        disease_labels,
+        **search_options
     )
 
     for scan in scans:

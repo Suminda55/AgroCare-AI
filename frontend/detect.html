@@ -6,44 +6,90 @@
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <title>Detect Disease</title>
+    <title data-i18n="detect.page_title">Detect Disease</title>
 
     <link rel="stylesheet" href="css/main.css">
     <link rel="stylesheet" href="css/navbar.css">
     <link rel="stylesheet" href="css/detect.css?v=5">
+    <link rel="stylesheet" href="css/i18n.css">
+    <link rel="stylesheet" href="css/disease-i18n.css">
+    <script src="js/i18n.js"></script>
 </head>
 
 <body>
 
-    <nav aria-label="Main navigation">
+    <nav aria-label="Main navigation" data-i18n-aria-label="nav.label">
         <div class="brand">
             <a href="index.html">AgroCare AI</a>
         </div>
 
         <ul>
-            <li><a href="index.html">Home</a></li>
-            <li><a href="detect.html" aria-current="page">Detect Disease</a></li>
-            <li><a href="dashboard.html">Dashboard</a></li>
-            <li><a href="profile.html">Profile</a></li>
-            <li><a href="login.html">Login</a></li>
+            <li><a href="index.html" data-i18n="nav.home">Home</a></li>
+            <li><a href="detect.html" aria-current="page" data-i18n="nav.detect">Detect Disease</a></li>
+            <li><a href="dashboard.html" data-i18n="nav.dashboard">Dashboard</a></li>
+            <li><a href="profile.html" data-i18n="nav.profile">Profile</a></li>
+            <li><a href="login.html" data-i18n="nav.login">Login</a></li>
         </ul>
+
+        <div class="language-control">
+            <label for="agrocare-language"
+                   data-i18n="nav.language">Language</label>
+
+            <select id="agrocare-language"
+                    data-language-selector>
+                <option value="en" lang="en">English</option>
+                <option value="si" lang="si">සිංහල</option>
+                <option value="ta" lang="ta">தமிழ்</option>
+            </select>
+        </div>
     </nav>
 
     <section class="upload-container">
 
-        <h1>Plant Disease Detection</h1>
+        <h1 data-i18n="detect.title">Plant Disease Detection</h1>
 
-        <p>Upload an image of a plant leaf.</p>
+        <p data-i18n="detect.description">Upload an image of a plant leaf.</p>
 
-        <input type="file"
-               id="plantImage"
-               accept="image/*">
+        <details id="supportedCrops" class="supported-crops">
+            <summary data-i18n="crops.title">Supported crops (14)</summary>
+            <div class="supported-crops-content">
+                <h3 data-i18n="crops.disease_group">Disease and pest predictions (11 crops)</h3>
+                <ul class="supported-crops-list">
+                    <li data-i18n="crops.name.tomato">Tomato</li>
+                    <li data-i18n="crops.name.potato">Potato</li>
+                    <li data-i18n="crops.name.corn_maize">Corn (maize)</li>
+                    <li data-i18n="crops.name.bell_pepper">Bell pepper</li>
+                    <li data-i18n="crops.name.grape">Grape</li>
+                    <li data-i18n="crops.name.orange">Orange</li>
+                    <li data-i18n="crops.name.apple">Apple</li>
+                    <li data-i18n="crops.name.strawberry">Strawberry</li>
+                    <li data-i18n="crops.name.peach">Peach</li>
+                    <li data-i18n="crops.name.cherry">Cherry</li>
+                    <li data-i18n="crops.name.squash">Squash</li>
+                </ul>
+                <h3 data-i18n="crops.healthy_group">Healthy classification only (3 crops)</h3>
+                <ul class="supported-crops-list">
+                    <li data-i18n="crops.name.soybean">Soybean</li>
+                    <li data-i18n="crops.name.blueberry">Blueberry</li>
+                    <li data-i18n="crops.name.raspberry">Raspberry</li>
+                </ul>
+                <p class="supported-crops-note" data-i18n="crops.healthy_note">No disease classes are supported for these three crops. A healthy prediction does not prove that a plant is healthy.</p>
+            </div>
+        </details>
+        <p class="supported-crops-note" data-i18n="crops.limit">Only the listed crops and trained conditions are supported. Other crops or unfamiliar conditions may produce incorrect predictions.</p>
+
+        <div class="localized-file-control">
+            <input type="file" id="plantImage" accept="image/jpeg,image/png" hidden>
+            <button type="button" id="choosePlantImage" class="btn"
+                    data-i18n="detect.choose">Choose image</button>
+            <span id="plantImageName" data-i18n="detect.no_file">No image selected</span>
+        </div>
 
         <img id="preview"
              alt="Plant image preview"
              hidden>
 
-        <button class="btn" id="detectButton">
+        <button class="btn" id="detectButton" data-i18n="detect.analyze">
             Detect Disease
         </button>
 
@@ -52,32 +98,32 @@
         <section id="predictionCard"
                 class="prediction-card"
                 hidden
-                aria-label="AI detection result">
+                aria-label="AI detection result" data-i18n-aria-label="detect.result_label">
 
             <div class="prediction-heading">
-                <span class="prediction-label">AI Assessment</span>
+                <span class="prediction-label" data-i18n="detect.assessment">AI Assessment</span>
                 <h2 id="predictedDisease"></h2>
                 <p id="predictedCrop"></p>
             </div>
 
             <div class="confidence-heading">
-                <span>Model confidence</span>
+                <span data-i18n="detect.confidence">Model confidence</span>
                 <strong id="confidenceValue"></strong>
             </div>
 
             <progress id="confidenceBar"
                     max="100"
                     value="0"
-                    aria-label="Model confidence">
+                    aria-label="Model confidence" data-i18n-aria-label="detect.confidence">
             </progress>
 
-            <h3>Top 3 predictions</h3>
+            <h3 data-i18n="detect.top">Top 3 predictions</h3>
 
             <ul id="topPredictions"
                 class="prediction-list">
             </ul>
 
-            <p class="prediction-note">
+            <p class="prediction-note" data-i18n="detect.ai_note">
                 AI predictions may be inaccurate, especially for
                 unfamiliar images or field conditions. Confirm
                 the disease before choosing a treatment.
@@ -86,12 +132,14 @@
         </section>
 
 
+        <p id="diseaseTranslationNotice" class="translation-notice" role="status" hidden></p>
+
         <section id="recommendationCard"
                  class="recommendation-card"
                  aria-labelledby="recommendationTitle"
                  hidden>
 
-            <h2 id="recommendationTitle">
+            <h2 id="recommendationTitle" data-i18n="disease.recommendations">
                 Plant Care Recommendations
             </h2>
 
@@ -107,17 +155,17 @@
             <h3 id="managementHeading">Management</h3>
             <ul id="recommendationManagement"></ul>
 
-            <h3>Prevention</h3>
+            <h3 data-i18n="disease.prevention">Prevention</h3>
             <ul id="recommendationPrevention"></ul>
 
-            <h3>Source references</h3>
+            <h3 data-i18n="disease.sources">Source references</h3>
             <ul id="recommendationSources"></ul>
 
             <div class="recommendation-safety">
                 <p id="recommendationDisclaimer"></p>
                 <p id="recommendationChemicalGuidance"></p>
                 <p id="recommendationLocalGuidance"></p>
-                <p>
+                <p data-i18n="disease.review">
                     Local agricultural expert review pending.
                 </p>
             </div>
@@ -126,14 +174,15 @@
 
         <p id="recommendationUnavailable"
            role="status"
-           hidden>
+           hidden data-i18n="disease.guidance_unavailable">
             Plant care guidance is currently unavailable.
         </p>
 
     </section>
 
     <script src="js/api.js?v=4"></script>
-    <script src="js/upload.js?v=5"></script>
+    <script src="js/disease-i18n.js"></script>
+    <script src="js/upload.js?v=6"></script>
 
 </body>
 </html>

@@ -22,6 +22,108 @@ const passwordForm =
 const logoutButton =
     document.getElementById("profileLogoutButton");
 
+const profileMessages = new Map();
+const validityMessages = new WeakMap();
+let profileCreatedDate = null;
+
+function pt(key, values = {}) {
+    return window.AgroCareI18n.t("profile." + key, values);
+}
+
+function profileLocale() {
+    return {en:"en-LK", si:"si-LK", ta:"ta-LK"}[
+        window.AgroCareI18n.language
+    ] || "en-LK";
+}
+
+function localizedText(element, key, values = {}) {
+    element.removeAttribute("data-i18n");
+    if (key) {
+        profileMessages.set(element, {key, values});
+        element.textContent = pt(key, values);
+    } else {
+        profileMessages.delete(element);
+        element.textContent = "";
+    }
+}
+
+function renderMemberSince() {
+    const element = document.getElementById("profileCreatedAt");
+    element.textContent = profileCreatedDate
+        ? pt("member_since", {date: profileCreatedDate.toLocaleDateString(profileLocale())})
+        : "";
+}
+
+class ProfileUiError extends Error {
+    constructor(key, statusCode = null) {
+        super(key);
+        this.key = key;
+        this.statusCode = statusCode;
+    }
+}
+
+function profileErrorKey(error, fallback = "request_failed") {
+    return error instanceof ProfileUiError ? error.key : fallback;
+}
+
+const profileServerErrors = new Map([
+    ["Unable to load profile", "load_failed"],
+    ["Unable to update profile", "update_failed"],
+    ["Unable to change password", "password_failed"],
+    ["Invalid security token. Reload the profile.", "security_token"],
+    ["Only full name updates are supported.", "only_name"],
+    ["Full name must be text.", "name_invalid"],
+    ["Full name must contain 1 to 100 characters.", "name_length"],
+    ["Full name contains invalid characters.", "name_invalid"],
+    ["Invalid password change request.", "invalid_password_request"],
+    ["Invalid current password.", "enter_current"],
+    ["Invalid new password.", "length"],
+    ["Current password is incorrect.", "current_incorrect"],
+    ["New password must contain 15 to 128 characters.", "length"],
+    ["Choose a password different from your current password.", "different"]
+]);
+
+function clearProfileValidity() {
+    for (const field of [editForm, passwordForm].flatMap(
+        form => Array.from(form.querySelectorAll("input"))
+    )) {
+        validityMessages.delete(field);
+        field.setCustomValidity("");
+    }
+}
+
+function refreshProfileLanguage() {
+    for (const [element, message] of profileMessages) {
+        element.textContent = pt(message.key, message.values);
+    }
+
+    // Translate date and messages only: never refill name or password inputs.
+    renderMemberSince();
+
+    for (const field of [editForm, passwordForm].flatMap(
+        form => Array.from(form.querySelectorAll("input"))
+    )) {
+        const key = validityMessages.get(field);
+        if (key) field.setCustomValidity(pt(key));
+    }
+}
+
+for (const field of [editForm, passwordForm].flatMap(
+    form => Array.from(form.querySelectorAll("input"))
+)) {
+    field.addEventListener("invalid", () => {
+        const key = field.validity.valueMissing ? "required" : "invalid_field";
+        validityMessages.set(field, key);
+        field.setCustomValidity(pt(key));
+    });
+    field.addEventListener("input", () => {
+        validityMessages.delete(field);
+        field.setCustomValidity("");
+    });
+}
+window.addEventListener("agrocare:languagechange", refreshProfileLanguage);
+
+
 
 function setBusy(value) {
 
@@ -50,7 +152,7 @@ function showMessage(id, message, isError = false) {
 
     const element = document.getElementById(id);
 
-    element.textContent = message;
+    localizedText(element, message);
 
     element.dataset.error = String(isError);
 }
@@ -59,6 +161,10 @@ function showMessage(id, message, isError = false) {
 function requireLogin(message) {
 
     csrfToken = null;
+    profileCreatedDate = null;
+    clearProfileValidity();
+    localizedText(document.getElementById("profileEditMessage"), "");
+    localizedText(document.getElementById("passwordChangeMessage"), "");
 
     passwordForm.reset();
 
@@ -82,7 +188,7 @@ function requireLogin(message) {
     content.hidden = true;
 
     statusElement.hidden = false;
-    statusElement.textContent = message;
+    localizedText(statusElement, message);
 
     loginLink.hidden = false;
 }
@@ -131,26 +237,16 @@ async function profileRequest(endpoint, method = "GET", payload) {
         )
     ) {
 
-        requireLogin(
-            "Your session has expired. Please log in again."
-        );
+        requireLogin("session_expired");
 
-        throw new Error("Login required.");
+        throw new ProfileUiError("session_expired", response.status);
     }
 
     if (!response.ok || data.success !== true) {
 
-        const message = data.message;
+        const key = profileServerErrors.get(data.message) || "request_failed";
 
-        const error = new Error(
-            typeof message === "string" && message.length <= 200
-                ? message
-                : "Unable to complete request."
-        );
-
-        error.statusCode = response.status;
-
-        throw error;
+        throw new ProfileUiError(key, response.status);
     }
 
     return data;
@@ -183,12 +279,10 @@ function displayProfile(user) {
 
     const date = new Date(user.created_at);
 
-    document.getElementById(
-        "profileCreatedAt"
-    ).textContent =
-        user.created_at && !Number.isNaN(date.getTime())
-            ? `Member since ${date.toLocaleDateString("en-LK")}`
-            : "";
+    profileCreatedDate = user.created_at && !Number.isNaN(date.getTime())
+        ? date : null;
+
+    renderMemberSince();
 }
 
 
@@ -204,13 +298,14 @@ async function loadProfile() {
             data.csrf_token.length !== 43
         ) {
 
-            throw new Error("Invalid profile response.");
+            throw new ProfileUiError("invalid_response");
         }
 
         csrfToken = data.csrf_token;
 
         displayProfile(data.user);
 
+        localizedText(statusElement, "");
         statusElement.hidden = true;
 
         loginLink.hidden = true;
@@ -220,8 +315,7 @@ async function loadProfile() {
     } catch (error) {
 
         statusElement.hidden = false;
-
-        statusElement.textContent = error.message;
+        localizedText(statusElement, profileErrorKey(error, "load_failed"));
     }
 }
 
@@ -252,14 +346,14 @@ editForm.addEventListener("submit", async function (event) {
 
         showMessage(
             "profileEditMessage",
-            data.message
+            "saved"
         );
 
     } catch (error) {
 
         showMessage(
             "profileEditMessage",
-            error.message,
+            profileErrorKey(error, "update_failed"),
             true
         );
 
@@ -298,7 +392,7 @@ passwordForm.addEventListener(
         if (currentLength === 0 || currentLength > 128) {
             showMessage(
                 "passwordChangeMessage",
-                "Enter your current password.",
+                "enter_current",
                 true
             );
 
@@ -308,7 +402,7 @@ passwordForm.addEventListener(
         if (nextLength < 15 || nextLength > 128) {
             showMessage(
                 "passwordChangeMessage",
-                "Use 15 to 128 characters.",
+                "length",
                 true
             );
 
@@ -318,7 +412,7 @@ passwordForm.addEventListener(
         if (current === next) {
             showMessage(
                 "passwordChangeMessage",
-                "Choose a different new password.",
+                "different",
                 true
             );
 
@@ -329,7 +423,7 @@ passwordForm.addEventListener(
 
             showMessage(
                 "passwordChangeMessage",
-                "New passwords do not match.",
+                "mismatch",
                 true
             );
 
@@ -351,15 +445,14 @@ passwordForm.addEventListener(
 
             if (data.reauthentication_required !== true) {
                 requireLogin(
-                    "Password change could not be confirmed. "
-                    + "Please log in again."
+                    "unconfirmed"
                 );
 
                 return;
             }
 
             requireLogin(
-                "Password changed successfully. Please log in again."
+                "password_changed"
             );
 
         } catch (error) {
@@ -371,13 +464,12 @@ passwordForm.addEventListener(
                 ) {
                     showMessage(
                         "passwordChangeMessage",
-                        error.message,
+                        profileErrorKey(error, "password_failed"),
                         true
                     );
                 } else {
                     requireLogin(
-                        "Password change could not be confirmed. "
-                        + "Please log in again before retrying."
+                        "unconfirmed_retry"
                     );
                 }
             }
@@ -385,6 +477,7 @@ passwordForm.addEventListener(
         } finally {
 
             passwordForm.reset();
+            clearProfileValidity();
 
             window.AgroCarePasswordUI?.resetForm(
                 passwordForm,
@@ -414,13 +507,13 @@ logoutButton.addEventListener(
                 "POST"
             );
 
-            requireLogin("You have been logged out.");
+            requireLogin("logged_out");
 
         } catch (error) {
 
             statusElement.hidden = false;
 
-            statusElement.textContent = error.message;
+            localizedText(statusElement, profileErrorKey(error));
 
         } finally {
 
@@ -447,7 +540,7 @@ window.addEventListener("pageshow", (event) => {
     content.hidden = true;
 
     statusElement.hidden = false;
-    statusElement.textContent = "Verifying session...";
+    localizedText(statusElement, "verifying");
 
     loginLink.hidden = true;
 
@@ -456,4 +549,5 @@ window.addEventListener("pageshow", (event) => {
     loadProfile();
 });
 
+localizedText(statusElement, "loading");
 loadProfile();

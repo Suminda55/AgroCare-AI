@@ -6,46 +6,60 @@
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <title>My Profile | AgroCare AI</title>
+    <title data-i18n="profile.page_title">My Profile | AgroCare AI</title>
 
     <link rel="stylesheet" href="css/main.css">
     <link rel="stylesheet" href="css/navbar.css">
     <link rel="stylesheet" href="css/profile.css">
     <link rel="stylesheet" href="css/password-ui.css">
 
+    <link rel="stylesheet" href="css/i18n.css">
+    <script src="js/i18n.js"></script>
 </head>
 <body>
 
-    <nav aria-label="Main navigation">
+    <nav aria-label="Main navigation" data-i18n-aria-label="nav.label">
         <div class="brand">
             <a href="index.html">AgroCare AI</a>
         </div>
 
         <ul>
-            <li><a href="index.html">Home</a></li>
-            <li><a href="detect.html">Detect Disease</a></li>
-            <li><a href="dashboard.html">Dashboard</a></li>
-            <li><a href="profile.html" aria-current="page">Profile</a></li>
+            <li><a href="index.html" data-i18n="nav.home">Home</a></li>
+            <li><a href="detect.html" data-i18n="nav.detect">Detect Disease</a></li>
+            <li><a href="dashboard.html" data-i18n="nav.dashboard">Dashboard</a></li>
+            <li><a href="profile.html" aria-current="page" data-i18n="nav.profile">Profile</a></li>
         </ul>
+
+        <div class="language-control">
+            <label for="agrocare-language"
+                   data-i18n="nav.language">Language</label>
+
+            <select id="agrocare-language"
+                    data-language-selector>
+                <option value="en" lang="en">English</option>
+                <option value="si" lang="si">සිංහල</option>
+                <option value="ta" lang="ta">தமிழ்</option>
+            </select>
+        </div>
     </nav>
 
     <main class="profile-page">
 
         <header class="profile-header">
-            <h1>My Profile</h1>
-            <p>Manage your AgroCare AI account.</p>
+            <h1 data-i18n="profile.heading">My Profile</h1>
+            <p data-i18n="profile.description">Manage your AgroCare AI account.</p>
         </header>
 
         <p id="profileStatus"
            role="status"
-           aria-live="polite">
+           aria-live="polite" data-i18n="profile.loading">
             Loading profile...
         </p>
 
         <a id="profileLoginLink"
            class="btn"
            href="login.html"
-           hidden>
+           hidden data-i18n="profile.login">
             Log In
         </a>
 
@@ -70,11 +84,11 @@
 
                 <section class="profile-card">
 
-                    <h2>Personal Information</h2>
+                    <h2 data-i18n="profile.personal">Personal Information</h2>
 
                     <form id="profileEditForm" method="post">
 
-                        <label for="profileFullName">
+                        <label for="profileFullName" data-i18n="auth.full_name">
                             Full name
                         </label>
 
@@ -84,7 +98,7 @@
                                autocomplete="name"
                                required>
 
-                        <label for="profileEmail">
+                        <label for="profileEmail" data-i18n="auth.email">
                             Email address
                         </label>
 
@@ -92,11 +106,11 @@
                                type="email"
                                readonly>
 
-                        <p class="profile-hint">
+                        <p class="profile-hint" data-i18n="profile.email_readonly">
                             Email changes are not currently supported.
                         </p>
 
-                        <button class="btn" type="submit">
+                        <button class="btn" type="submit" data-i18n="profile.save">
                             Save Changes
                         </button>
 
@@ -112,11 +126,11 @@
 
                 <section class="profile-card">
 
-                    <h2>Account Security</h2>
+                    <h2 data-i18n="profile.security">Account Security</h2>
 
                     <form id="passwordChangeForm" method="post">
 
-                        <label for="currentPassword">
+                        <label for="currentPassword" data-i18n="password.current">
                             Current password
                         </label>
 
@@ -137,7 +151,7 @@
                                     aria-pressed="false">Show</button>
                         </div>
 
-                        <label for="newPassword">
+                        <label for="newPassword" data-i18n="password.new">
                             New password
                         </label>
 
@@ -165,14 +179,14 @@
                                aria-live="polite">
                                 0 / 15 minimum characters
                             </p>
-                            <p class="password-advice">
+                            <p class="password-advice" data-i18n="password.advice">
                                 Try a few unrelated words you can remember.
                                 Spaces are allowed. Avoid using passwords
                                 from other accounts.
                             </p>
                         </div>
 
-                        <label for="confirmNewPassword">
+                        <label for="confirmNewPassword" data-i18n="password.confirm_new">
                             Confirm new password
                         </label>
 
@@ -193,14 +207,14 @@
                                     aria-pressed="false">Show</button>
                         </div>
 
-                        <p class="profile-hint">
+                        <p class="profile-hint" data-i18n="profile.password_policy">
                             Use 15 to 128 characters.
                             Changing your password will require
                             signing in again. Other existing
                             sessions will also be invalidated.
                         </p>
 
-                        <button class="btn" type="submit">
+                        <button class="btn" type="submit" data-i18n="profile.change_password">
                             Change Password
                         </button>
 
@@ -219,13 +233,13 @@
             <section class="profile-card logout-card">
 
                 <div>
-                    <h2>Sign Out</h2>
-                    <p>End your current browser session.</p>
+                    <h2 data-i18n="profile.signout">Sign Out</h2>
+                    <p data-i18n="profile.signout_description">End your current browser session.</p>
                 </div>
 
                 <button id="profileLogoutButton"
                         class="logout-button"
-                        type="button">
+                        type="button" data-i18n="profile.logout">
                     Log Out
                 </button>
 
@@ -236,7 +250,7 @@
     </main>
 
     <script src="js/password-ui.js" defer></script>
-    <script src="js/profile.js?v=2" defer></script>
+    <script src="js/profile.js?v=3" defer></script>
 
 </body>
 </html>

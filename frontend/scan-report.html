@@ -5,44 +5,59 @@
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <title>Scan Report | AgroCare AI</title>
+    <title data-i18n="report.page_title">Scan Report | AgroCare AI</title>
 
     <link rel="stylesheet" href="css/main.css">
     <link rel="stylesheet" href="css/navbar.css">
     <link rel="stylesheet" href="css/detect.css?v=5">
     <link rel="stylesheet" href="css/scan-report.css">
+    <link rel="stylesheet" href="css/i18n.css">
+    <link rel="stylesheet" href="css/disease-i18n.css">
+    <script src="js/i18n.js"></script>
 </head>
 
 <body>
 
-    <nav aria-label="Main navigation">
+    <nav aria-label="Main navigation" data-i18n-aria-label="nav.label">
         <div class="brand">
             <a href="index.html">AgroCare AI</a>
         </div>
 
         <ul>
-            <li><a href="index.html">Home</a></li>
-            <li><a href="detect.html">Detect Disease</a></li>
-            <li><a href="dashboard.html">Dashboard</a></li>
-            <li><a href="profile.html">Profile</a></li>
+            <li><a href="index.html" data-i18n="nav.home">Home</a></li>
+            <li><a href="detect.html" data-i18n="nav.detect">Detect Disease</a></li>
+            <li><a href="dashboard.html" data-i18n="nav.dashboard">Dashboard</a></li>
+            <li><a href="profile.html" data-i18n="nav.profile">Profile</a></li>
         </ul>
+
+        <div class="language-control">
+            <label for="agrocare-language"
+                   data-i18n="nav.language">Language</label>
+
+            <select id="agrocare-language"
+                    data-language-selector>
+                <option value="en" lang="en">English</option>
+                <option value="si" lang="si">සිංහල</option>
+                <option value="ta" lang="ta">தமிழ்</option>
+            </select>
+        </div>
     </nav>
 
     <main class="report-page">
 
         <a class="report-back"
-           href="dashboard.html">
+           href="dashboard.html" data-i18n="report.back">
             Back to Dashboard
         </a>
 
         <header class="report-header">
-            <h1>Plant Health Scan Report</h1>
-            <p>Review your saved prediction and current plant care guidance.</p>
+            <h1 data-i18n="report.title">Plant Health Scan Report</h1>
+            <p data-i18n="report.description">Review your saved prediction and current plant care guidance.</p>
         </header>
 
         <p id="reportStatus"
            role="status"
-           aria-live="polite">
+           aria-live="polite" data-i18n="report.loading">
             Loading scan report...
         </p>
 
@@ -55,7 +70,7 @@
                     <img id="reportImage"
                          alt="Original uploaded plant image">
 
-                    <p id="reportImageError" hidden>
+                    <p id="reportImageError" hidden data-i18n="report.image_unavailable">
                         Original image is unavailable.
                     </p>
 
@@ -70,17 +85,17 @@
                     <p id="reportPredictionStatus"></p>
 
                     <div class="confidence-heading">
-                        <span>Stored model confidence</span>
+                        <span data-i18n="report.confidence">Stored model confidence</span>
                         <strong id="reportConfidence"></strong>
                     </div>
 
                     <progress id="reportConfidenceBar"
                               max="100"
                               value="0"
-                              aria-label="Stored model confidence">
+                              aria-label="Stored model confidence" data-i18n-aria-label="report.confidence">
                     </progress>
 
-                    <p class="prediction-note">
+                    <p class="prediction-note" data-i18n="report.saved_note">
                         This is a previously saved prediction.
                         AI inference has not been repeated.
                     </p>
@@ -89,11 +104,13 @@
 
             </section>
 
+            <p id="diseaseTranslationNotice" class="translation-notice" role="status" hidden></p>
+
             <section id="recommendationCard"
                      class="recommendation-card"
                      hidden>
 
-                <h2>Plant Care Recommendations</h2>
+                <h2 data-i18n="disease.recommendations">Plant Care Recommendations</h2>
 
                 <div id="reportPriority"
                      class="recommendation-priority">
@@ -111,10 +128,10 @@
 
                 <ul id="reportManagement"></ul>
 
-                <h3>Prevention</h3>
+                <h3 data-i18n="disease.prevention">Prevention</h3>
                 <ul id="reportPrevention"></ul>
 
-                <h3>Source references</h3>
+                <h3 data-i18n="disease.sources">Source references</h3>
                 <ul id="reportSources"></ul>
 
                 <div class="recommendation-safety">
@@ -123,7 +140,7 @@
                     <p id="reportChemicalGuidance"></p>
                     <p id="reportLocalGuidance"></p>
 
-                    <p>
+                    <p data-i18n="report.current_guidance">
                         Guidance is retrieved from the current
                         knowledge base. Local agricultural expert
                         review is pending.
@@ -133,7 +150,7 @@
 
             </section>
 
-            <p id="reportNoGuidance" hidden>
+            <p id="reportNoGuidance" hidden data-i18n="report.no_guidance">
                 This saved scan does not have a supported prediction
                 for disease-specific guidance.
             </p>
@@ -142,7 +159,8 @@
 
     </main>
 
-    <script src="js/scan-report.js" defer></script>
+    <script src="js/disease-i18n.js" defer></script>
+    <script src="js/scan-report.js?v=2" defer></script>
 
 </body>
 </html>

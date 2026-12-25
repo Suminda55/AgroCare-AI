@@ -7,69 +7,83 @@
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <title>Register | AgroCare AI</title>
+    <title data-i18n="auth.register_title">Register | AgroCare AI</title>
 
     <link rel="stylesheet" href="css/main.css">
     <link rel="stylesheet" href="css/navbar.css">
     <link rel="stylesheet" href="css/auth.css">
     <link rel="stylesheet" href="css/password-ui.css">
 
+    <link rel="stylesheet" href="css/i18n.css">
+    <script src="js/i18n.js"></script>
 </head>
 
 <body>
 
-    <nav aria-label="Main navigation">
+    <nav aria-label="Main navigation" data-i18n-aria-label="nav.label">
         <div class="brand">
             <a href="index.html">AgroCare AI</a>
         </div>
 
         <ul>
-            <li><a href="index.html">Home</a></li>
-            <li><a href="detect.html">Detect Disease</a></li>
-            <li><a href="dashboard.html">Dashboard</a></li>
-            <li><a href="profile.html">Profile</a></li>
-            <li><a href="login.html">Login</a></li>
-            <li><a href="register.html" aria-current="page">Register</a></li>
+            <li><a href="index.html" data-i18n="nav.home">Home</a></li>
+            <li><a href="detect.html" data-i18n="nav.detect">Detect Disease</a></li>
+            <li><a href="dashboard.html" data-i18n="nav.dashboard">Dashboard</a></li>
+            <li><a href="profile.html" data-i18n="nav.profile">Profile</a></li>
+            <li><a href="login.html" data-i18n="nav.login">Login</a></li>
+            <li><a href="register.html" aria-current="page" data-i18n="nav.register">Register</a></li>
         </ul>
+
+        <div class="language-control">
+            <label for="agrocare-language"
+                   data-i18n="nav.language">Language</label>
+
+            <select id="agrocare-language"
+                    data-language-selector>
+                <option value="en" lang="en">English</option>
+                <option value="si" lang="si">සිංහල</option>
+                <option value="ta" lang="ta">தமிழ்</option>
+            </select>
+        </div>
     </nav>
 
     <section class="auth-container">
 
-        <h1>Create Account</h1>
+        <h1 data-i18n="auth.create_account">Create Account</h1>
 
-        <p>Join AgroCare AI for smart farming.</p>
+        <p data-i18n="auth.register_description">Join AgroCare AI for smart farming.</p>
 
         <form id="registerForm"
               method="post"
               action="/api/register">
 
-            <label for="fullName">Full Name</label>
+            <label for="fullName" data-i18n="auth.full_name">Full Name</label>
 
             <input type="text"
                    id="fullName"
                    name="full_name"
                    autocomplete="name"
-                   placeholder="Enter your full name"
+                   placeholder="Enter your full name" data-i18n-placeholder="auth.enter_name"
                    maxlength="100"
                    required>
 
-            <label for="email">Email Address</label>
+            <label for="email" data-i18n="auth.email">Email Address</label>
 
             <input type="email"
                    id="email"
                    name="email"
                    autocomplete="username"
-                   placeholder="Enter your email"
+                   placeholder="Enter your email" data-i18n-placeholder="auth.enter_email"
                    maxlength="255"
                    required>
 
-            <label for="password">Password</label>
+            <label for="password" data-i18n="auth.password">Password</label>
 
             <div class="password-field">
                 <input type="password"
                        id="password"
                        name="password"
-                       placeholder="Create a password"
+                       placeholder="Create a password" data-i18n-placeholder="auth.create_password"
                        autocomplete="new-password"
                        maxlength="256"
                        required>
@@ -90,14 +104,14 @@
                    aria-live="polite">
                     0 / 15 minimum characters
                 </p>
-                <p class="password-advice">
+                <p class="password-advice" data-i18n="password.advice">
                     Use a few unrelated words you can remember.
                     Spaces are allowed. Avoid personal information
                     and passwords used elsewhere.
                 </p>
             </div>
 
-            <label for="confirmPassword">
+            <label for="confirmPassword" data-i18n="auth.confirm_password">
                 Confirm Password
             </label>
 
@@ -105,7 +119,7 @@
                 <input type="password"
                        id="confirmPassword"
                        name="confirmPassword"
-                       placeholder="Confirm your password"
+                       placeholder="Confirm your password" data-i18n-placeholder="auth.confirm_placeholder"
                        autocomplete="new-password"
                        maxlength="256"
                        required>
@@ -119,7 +133,7 @@
                         aria-pressed="false">Show</button>
             </div>
 
-            <button type="submit" class="btn">
+            <button type="submit" class="btn" data-i18n="nav.register">
                 Register
             </button>
 
@@ -129,9 +143,9 @@
 
         <p class="auth-link">
 
-            Already have an account?
+            <span data-i18n="auth.has_account">Already have an account?</span>
 
-            <a href="login.html">Login</a>
+            <a href="login.html" data-i18n="nav.login">Login</a>
 
         </p>
 

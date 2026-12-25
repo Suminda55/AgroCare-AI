@@ -1,4 +1,3 @@
-
 from database.connection import get_connection
 
 
@@ -248,7 +247,8 @@ def search_scans_by_user(
     page,
     page_size,
     healthy_labels,
-    disease_labels
+    disease_labels,
+    localized_labels=None
 ):
 
     connection = None
@@ -300,21 +300,37 @@ def search_scans_by_user(
             )
 
         if search:
+            search_conditions = []
+            search_params = []
 
             for token in search.replace("_", " ").split():
-
                 token = token.lower()
-
-                conditions.append(
+                search_conditions.append(
                     "(LOCATE(%s, LOWER(REPLACE("
                     "COALESCE(disease_name, ''), '_', ' '))) > 0 "
                     "OR CAST(scan_id AS CHAR) = %s)"
                 )
+                search_params.extend([token, token.lstrip("#")])
 
-                params.extend([
-                    token,
-                    token.lstrip("#")
-                ])
+            if localized_labels:
+                # Labels are generated from the verified catalog, not SQL inputs.
+                known = set(healthy_labels) | set(disease_labels)
+                matched = sorted(set(localized_labels) & known)
+                if matched:
+                    placeholders = ", ".join(["%s"] * len(matched))
+                    conventional = " AND ".join(search_conditions)
+                    conditions.append(
+                        f"(({conventional}) OR "
+                        f"CAST(disease_name AS BINARY) IN ({placeholders}))"
+                    )
+                    params.extend(search_params)
+                    params.extend(label.encode("utf-8") for label in matched)
+                else:
+                    conditions.extend(search_conditions)
+                    params.extend(search_params)
+            else:
+                conditions.extend(search_conditions)
+                params.extend(search_params)
 
         where_sql = " AND ".join(conditions)
 

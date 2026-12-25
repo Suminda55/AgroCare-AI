@@ -1,0 +1,52 @@
+.language-control {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.language-control label {
+    color: white;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.language-control select {
+    min-height: 40px;
+    padding: 7px 12px;
+    border: 1px solid #d9e6d9;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #173c25;
+    font: inherit;
+    cursor: pointer;
+}
+
+.language-control select:focus-visible {
+    outline: 3px solid #a5d6a7;
+    outline-offset: 3px;
+}
+
+html:lang(si) body {
+    font-family:
+        "Noto Sans Sinhala",
+        "Iskoola Pota",
+        "Nirmala UI",
+        Arial,
+        sans-serif;
+}
+
+html:lang(ta) body {
+    font-family:
+        "Noto Sans Tamil",
+        "Nirmala UI",
+        Latha,
+        Arial,
+        sans-serif;
+}
+
+@media (max-width: 600px) {
+    .language-control {
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+}

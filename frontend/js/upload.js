@@ -1,315 +1,177 @@
-const input = document.getElementById("plantImage");
-const preview = document.getElementById("preview");
-const button = document.getElementById("detectButton");
-const result = document.getElementById("result");
+"use strict";
 
-const predictionCard =
-    document.getElementById("predictionCard");
-
-const predictedDisease =
-    document.getElementById("predictedDisease");
-
-const predictedCrop =
-    document.getElementById("predictedCrop");
-
-const confidenceValue =
-    document.getElementById("confidenceValue");
-
-const confidenceBar =
-    document.getElementById("confidenceBar");
-
-const topPredictions =
-    document.getElementById("topPredictions");
-
+const D = window.AgroCareDiseaseI18n;
+const {t} = D;
+const byId = id => document.getElementById(id);
+const input = byId("plantImage");
+const preview = byId("preview");
+const button = byId("detectButton");
+const choose = byId("choosePlantImage");
+const result = byId("result");
+const predictionCard = byId("predictionCard");
+const recommendationCard = byId("recommendationCard");
+const unavailable = byId("recommendationUnavailable");
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
-
 let imageURL = null;
+let lastResult = null;
+let messageKey = "";
+let busy = false;
 
+function setText(id, value) {
+    byId(id).textContent = value ?? "";
+}
 
+function showMessage(key) {
+    messageKey = key;
+    result.textContent = key ? t(key) : "";
+}
 
-const recommendationCard =
-    document.getElementById("recommendationCard");
+function renderFile() {
+    const node = byId("plantImageName");
+    node.removeAttribute("data-i18n");
+    node.textContent = input.files[0]?.name || t("detect.no_file");
+    preview.alt = t("detect.preview");
+}
 
-const recommendationUnavailable =
-    document.getElementById("recommendationUnavailable");
-
-
-function clearRecommendation() {
-
+function clearCards() {
+    predictionCard.hidden = true;
     recommendationCard.hidden = true;
-    recommendationUnavailable.hidden = true;
+    unavailable.hidden = true;
+    D.notice(false);
 }
-
-
-function fillRecommendationList(id, items) {
-
-    const list = document.getElementById(id);
-
-    list.replaceChildren();
-
-    if (!Array.isArray(items)) {
-        return;
-    }
-
-    for (const item of items) {
-
-        if (typeof item !== "string") {
-            continue;
-        }
-
-        const li = document.createElement("li");
-
-        li.textContent = item;
-
-        list.appendChild(li);
-    }
-}
-
 
 function displayRecommendation(data) {
-
-    clearRecommendation();
-
-    const rec = data.recommendation;
-
-    if (!rec || rec.class_name !== data.disease_name) {
-
-        recommendationUnavailable.hidden = false;
-
+    recommendationCard.hidden = true;
+    unavailable.hidden = true;
+    const original = data.recommendation;
+    if (!original || original.class_name !== data.disease_name) {
+        unavailable.hidden = false;
         return;
     }
-
+    const rec = D.recommendation(original);
     const healthy = rec.status === "healthy";
-
-    document.getElementById(
-        "recommendationDisease"
-    ).textContent = `${rec.crop} - ${rec.display_name}`;
-
-    const priority = document.getElementById(
-        "recommendationPriority"
-    );
-
-    const priorities = {
-        routine_monitoring: "Routine monitoring",
-        consult_if_suspected: "Confirm suspected condition",
-        prompt_expert_review: "Prompt expert review recommended"
-    };
-
-    priority.textContent =
-        priorities[rec.priority] || "Seek agricultural advice";
-
-    priority.dataset.level =
-        rec.priority === "prompt_expert_review"
-            ? "urgent"
-            : "normal";
-
-    document.getElementById(
-        "symptomsHeading"
-    ).textContent = healthy
-        ? "What this result means"
-        : "Common symptoms";
-
-    document.getElementById(
-        "managementHeading"
-    ).textContent = healthy
-        ? "Routine plant care"
-        : "Management if diagnosis is confirmed";
-
-    fillRecommendationList(
-        "recommendationSymptoms",
-        rec.symptoms
-    );
-
-    fillRecommendationList(
-        "recommendationManagement",
-        rec.management
-    );
-
-    fillRecommendationList(
-        "recommendationPrevention",
-        rec.prevention
-    );
-
-    const sources = document.getElementById(
-        "recommendationSources"
-    );
-
-    sources.replaceChildren();
-
-    for (const source of rec.sources || []) {
-
-        try {
-
-            const url = new URL(source.url);
-
-            if (url.protocol !== "https:") {
-                continue;
-            }
-
-            const li = document.createElement("li");
-            const link = document.createElement("a");
-
-            link.href = url.href;
-            link.textContent = source.title;
-            link.target = "_blank";
-            link.rel = "noopener noreferrer";
-
-            li.appendChild(link);
-            sources.appendChild(li);
-
-        } catch {
-            continue;
-        }
-    }
-
-    document.getElementById(
-        "recommendationDisclaimer"
-    ).textContent = rec.disclaimer || "";
-
-    document.getElementById(
-        "recommendationChemicalGuidance"
-    ).textContent = rec.chemical_guidance || "";
-
-    document.getElementById(
-        "recommendationLocalGuidance"
-    ).textContent = rec.local_guidance?.text || "";
-
+    setText("recommendationDisease", `${rec.crop} - ${rec.display_name}`);
+    setText("recommendationPriority", D.priority(rec.priority));
+    byId("recommendationPriority").dataset.level =
+        rec.priority === "prompt_expert_review" ? "urgent" : "normal";
+    setText("symptomsHeading", t(healthy ? "disease.meaning" : "disease.symptoms"));
+    setText("managementHeading", t(healthy ? "disease.routine_care" : "disease.management"));
+    D.fill("recommendationSymptoms", rec.symptoms);
+    D.fill("recommendationManagement", rec.management);
+    D.fill("recommendationPrevention", rec.prevention);
+    D.sources("recommendationSources", rec.sources);
+    setText("recommendationDisclaimer", rec.disclaimer);
+    setText("recommendationChemicalGuidance", rec.chemical_guidance);
+    setText("recommendationLocalGuidance", rec.local_guidance?.text);
     recommendationCard.hidden = false;
 }
 
-
 function displayPrediction(data) {
-
     const confidence = Number(data.confidence);
-
-    if (
-        !Number.isFinite(confidence) ||
-        confidence < 0 ||
-        confidence > 100 ||
-        !Array.isArray(data.top_predictions)
-    ) {
+    if (!Number.isFinite(confidence) || confidence < 0 || confidence > 100 ||
+        !Array.isArray(data.top_predictions)) {
         throw new Error("Invalid prediction response.");
     }
+    const translated = D.entry(data.disease_name);
+    setText("predictedDisease", translated?.display_name || data.disease);
+    setText("predictedCrop", t("detect.crop", {crop: translated?.crop || data.crop}));
+    setText("confidenceValue", `${confidence.toFixed(2)}%`);
+    byId("confidenceBar").value = confidence;
 
-    predictedDisease.textContent = data.disease;
-
-    predictedCrop.textContent = `Crop: ${data.crop}`;
-
-    confidenceValue.textContent =
-        `${confidence.toFixed(2)}%`;
-
-    confidenceBar.value = confidence;
-
-    topPredictions.replaceChildren();
-
-    data.top_predictions.slice(0, 3).forEach((item) => {
-
+    const list = byId("topPredictions");
+    list.replaceChildren();
+    let missing = !translated;
+    for (const item of data.top_predictions.slice(0, 3)) {
         const row = document.createElement("li");
-
         const name = document.createElement("span");
-
         const score = document.createElement("strong");
-
-        name.textContent =
-            `${item.crop} - ${item.disease}`;
-
-        score.textContent =
-            `${Number(item.confidence).toFixed(2)}%`;
-
+        const translatedItem = D.entry(item.class_name);
+        missing ||= !translatedItem;
+        name.textContent = D.label(item.class_name, `${item.crop} - ${item.disease}`);
+        score.textContent = `${Number(item.confidence).toFixed(2)}%`;
         row.append(name, score);
-
-        topPredictions.appendChild(row);
-    });
-
+        list.appendChild(row);
+    }
+    D.notice(missing);
     predictionCard.hidden = false;
 }
 
+function renderResult() {
+    renderFile();
+    showMessage(messageKey);
+    if (lastResult) {
+        displayPrediction(lastResult);
+        displayRecommendation(lastResult);
+    }
+}
 
-input.addEventListener("change", function () {
+choose.addEventListener("click", () => {
+    if (!busy) input.click();
+});
 
+input.addEventListener("change", () => {
+    if (busy) return;
     const file = input.files[0];
-
     if (imageURL) {
-
         URL.revokeObjectURL(imageURL);
-
         imageURL = null;
     }
-
     preview.hidden = true;
-    predictionCard.hidden = true;
-    clearRecommendation();
-    result.textContent = "";
-
-    if (!file) {
+    lastResult = null;
+    clearCards();
+    showMessage("");
+    renderFile();
+    if (!file) return;
+    if (!["image/jpeg", "image/png"].includes(file.type)) {
+        showMessage("detect.invalid_type");
         return;
     }
-
-    if (
-        !["image/jpeg", "image/png"].includes(file.type)
-    ) {
-
-        result.textContent =
-            "Please select a JPEG or PNG image.";
-
-        return;
-    }
-
     if (file.size > MAX_FILE_SIZE) {
-
-        result.textContent =
-            "Image exceeds the 10 MB limit.";
-
+        showMessage("detect.too_large");
         return;
     }
-
     imageURL = URL.createObjectURL(file);
-
     preview.src = imageURL;
-
     preview.hidden = false;
 });
 
-
-button.addEventListener("click", async function () {
-
+button.addEventListener("click", async () => {
+    if (busy) return;
     const file = input.files[0];
-
     if (!file || !imageURL) {
-
-        result.textContent =
-            "Please upload an image first.";
-
+        showMessage("detect.select_first");
         return;
     }
-
-    button.disabled = true;
-
-    input.disabled = true;
-
-    predictionCard.hidden = true;
-    clearRecommendation();
-
-    result.textContent =
-        "Analyzing leaf image. Please wait...";
-
+    busy = true;
+    button.disabled = input.disabled = choose.disabled = true;
+    lastResult = null;
+    clearCards();
+    showMessage("detect.loading");
     try {
-
         const data = await detectPlantDisease(file);
-
         displayPrediction(data);
         displayRecommendation(data);
-
-        result.textContent = "Analysis completed.";
-
+        lastResult = data;
+        showMessage("detect.complete");
     } catch (error) {
-
-        result.textContent = `Error: ${error.message}`;
-
+        const message = error?.message || "";
+        clearCards();
+        const key = ({
+            "Please login first": "detect.login",
+            "Image exceeds 10 MB limit": "detect.too_large",
+            "Upload exceeds the allowed size": "detect.too_large",
+            "Image is too large": "detect.too_large",
+            "Invalid image format": "detect.invalid_type",
+            "AI detection is temporarily unavailable": "detect.unavailable",
+            "Disease guidance is temporarily unavailable": "detect.unavailable"
+        })[message] || "detect.error";
+        showMessage(key);
     } finally {
-
-        button.disabled = false;
-
-        input.disabled = false;
+        busy = false;
+        button.disabled = input.disabled = choose.disabled = false;
     }
 });
+
+window.addEventListener("agrocare:languagechange", renderResult);
+window.addEventListener("agrocare:diseasecatalogready", renderResult);
+renderResult();

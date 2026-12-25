@@ -1,3 +1,40 @@
+const D = window.AgroCareDiseaseI18n;
+const dashboardBindings = new WeakMap();
+let dashboardRecords = [];
+
+function dt(key, values = {}) {
+    return D.t("dashboard." + key, values);
+}
+
+function bindDashboard(element, render) {
+    element.removeAttribute("data-i18n");
+    element.setAttribute("data-dashboard-localized", "");
+    dashboardBindings.set(element, render);
+    render();
+}
+
+function dashboardText(element, key, values = {}) {
+    bindDashboard(element, () => {element.textContent = dt(key, values);});
+}
+
+function updateTranslationNotice() {
+    D.notice(dashboardRecords.some(scan =>
+        scan.prediction_status !== "unclassified" && !D.entry(scan.disease_name)
+    ));
+}
+
+function rerenderDashboard() {
+    document.querySelectorAll("[data-dashboard-localized]").forEach(element => {
+        dashboardBindings.get(element)?.();
+    });
+    updateTranslationNotice();
+}
+
+window.addEventListener("agrocare:languagechange", rerenderDashboard);
+window.addEventListener("agrocare:diseasecatalogready", rerenderDashboard);
+
+class DashboardUiError extends Error {}
+
 
 const SCAN_HISTORY_URL = "/api/scans/search";
 
@@ -20,7 +57,7 @@ function formatScanDate(dateValue, includeTime = false) {
     }
 
     if (includeTime) {
-        return date.toLocaleString("en-LK", {
+        return date.toLocaleString(D.locale(), {
             year: "numeric",
             month: "short",
             day: "2-digit",
@@ -29,7 +66,7 @@ function formatScanDate(dateValue, includeTime = false) {
         });
     }
 
-    return date.toLocaleDateString("en-LK", {
+    return date.toLocaleDateString(D.locale(), {
         year: "numeric",
         month: "short",
         day: "2-digit"
@@ -46,7 +83,7 @@ function showTableMessage(message) {
 
     cell.colSpan = 6;
     cell.className = "empty-state";
-    cell.textContent = message;
+    dashboardText(cell, message);
 
     row.appendChild(cell);
     recentScansBody.appendChild(row);
@@ -73,18 +110,22 @@ function createScanRow(scan) {
     );
 
     // Scan Date
-    row.appendChild(
-        createTextCell(
-            formatScanDate(scan.scan_date, true)
-        )
-    );
+    const dateCell = createTextCell("");
+    bindDashboard(dateCell, () => {
+        dateCell.textContent = formatScanDate(scan.scan_date, true);
+    });
+    row.appendChild(dateCell);
 
     // Disease Name
-    row.appendChild(
-        createTextCell(
-            scan.display_name || "Not analyzed yet"
-        )
-    );
+    const predictionCell = createTextCell("");
+    bindDashboard(predictionCell, () => {
+        if (!scan.display_name || scan.display_name === "Not analyzed yet") {
+            predictionCell.textContent = dt("not_analyzed");
+        } else {
+            predictionCell.textContent = D.label(scan.disease_name, scan.display_name);
+        }
+    });
+    row.appendChild(predictionCell);
 
     // Confidence
     let confidenceText = "--";
@@ -108,7 +149,9 @@ function createScanRow(scan) {
     const image = document.createElement("img");
 
     image.src = `/api/scans/${encodeURIComponent(scan.scan_id)}/image`;
-    image.alt = `Plant image for scan ${scan.scan_id}`;
+    bindDashboard(image, () => {
+        image.alt = dt("image_alt", {id: scan.scan_id});
+    });
     image.loading = "lazy";
     image.width = 72;
     image.height = 56;
@@ -121,7 +164,7 @@ function createScanRow(scan) {
 
         const unavailable = document.createElement("span");
 
-        unavailable.textContent = "Unavailable";
+        dashboardText(unavailable, "unavailable");
 
         image.replaceWith(unavailable);
     };
@@ -137,12 +180,10 @@ function createScanRow(scan) {
     reportLink.href =
         `scan-report.html?id=${encodeURIComponent(scan.scan_id)}`;
 
-    reportLink.textContent = "View Report";
-
-    reportLink.setAttribute(
-        "aria-label",
-        `View report for scan ${scan.scan_id}`
-    );
+    bindDashboard(reportLink, () => {
+        reportLink.textContent = dt("view_report");
+        reportLink.setAttribute("aria-label", dt("report_aria", {id: scan.scan_id}));
+    });
 
     reportLink.style.color = "#246432";
     reportLink.style.fontWeight = "600";
@@ -211,30 +252,29 @@ function displayScanHistory(data) {
         throw new Error("Invalid scan history response.");
     }
 
+    dashboardRecords = scans;
+    updateTranslationNotice();
     currentPage = pagination.page;
 
     totalPages = pagination.total_pages;
 
     recentScansElement.textContent = scans.length;
 
-    lastScanDateElement.textContent =
-        scans.length
-            ? formatScanDate(scans[0].scan_date)
-            : "--";
+    bindDashboard(lastScanDateElement, () => {
+        lastScanDateElement.textContent = scans.length
+            ? formatScanDate(scans[0].scan_date) : "--";
+    });
 
-    searchSummary.textContent =
-        `${pagination.total_count} matching scans`;
+    dashboardText(searchSummary, "matching", {count: pagination.total_count});
 
-    pageSummary.textContent = totalPages
-        ? `Page ${currentPage} of ${totalPages}`
-        : "No results";
+    dashboardText(pageSummary, totalPages ? "page_of" : "no_results", {page: currentPage, total: totalPages});
 
     recentScansBody.replaceChildren();
 
     if (scans.length === 0) {
 
         showTableMessage(
-            "No scans match your search."
+            "no_matches"
         );
 
     } else {
@@ -259,6 +299,8 @@ async function loadDashboard(page = 1) {
     historyController = new AbortController();
 
     const thisRequest = ++requestNumber;
+    dashboardRecords = [];
+    updateTranslationNotice();
 
     previousPageButton.disabled = true;
 
@@ -266,13 +308,13 @@ async function loadDashboard(page = 1) {
 
     recentScansElement.textContent = "--";
 
-    lastScanDateElement.textContent = "--";
+    bindDashboard(lastScanDateElement, () => {lastScanDateElement.textContent = "--";});
 
-    searchSummary.textContent = "Loading scans...";
+    dashboardText(searchSummary, "loading_scans");
 
-    pageSummary.textContent = "Loading...";
+    dashboardText(pageSummary, "loading");
 
-    showTableMessage("Loading scan history...");
+    showTableMessage("loading_history");
 
     let loaded = false;
 
@@ -303,10 +345,8 @@ async function loadDashboard(page = 1) {
 
         if (!response.ok || data.success !== true) {
 
-            throw new Error(
-                response.status === 401
-                    ? "Please log in to view your scans."
-                    : data.message || "Unable to load scans."
+            throw new DashboardUiError(
+                response.status === 401 ? "login_history" : "history_error"
             );
         }
 
@@ -323,11 +363,11 @@ async function loadDashboard(page = 1) {
             return;
         }
 
-        searchSummary.textContent = "Scan history unavailable.";
+        dashboardText(searchSummary, "history_unavailable");
 
-        pageSummary.textContent = "Page --";
+        dashboardText(pageSummary, "page_unknown");
 
-        showTableMessage(error.message);
+        showTableMessage(error instanceof DashboardUiError ? error.message : "history_error");
 
     } finally {
 
@@ -478,19 +518,14 @@ function displayActivity(activity) {
             `${item.date}T00:00:00Z`
         );
 
-        label.textContent = date.toLocaleDateString(
-            "en-LK",
-            {
-                day: "numeric",
-                month: "short",
-                timeZone: "UTC"
-            }
-        );
-
-        row.setAttribute(
-            "aria-label",
-            `${label.textContent}: ${item.count} scans`
-        );
+        bindDashboard(label, () => {
+            label.textContent = date.toLocaleDateString(D.locale(), {
+                day: "numeric", month: "short", timeZone: "UTC"
+            });
+            row.setAttribute("aria-label", dt("daily_aria", {
+                date: label.textContent, count: item.count
+            }));
+        });
 
         row.append(count, track, label);
 
@@ -499,9 +534,7 @@ function displayActivity(activity) {
 
     activityChart.replaceChildren(fragment);
 
-    document.getElementById(
-        "weeklyScanTotal"
-    ).textContent = `${weeklyTotal} scans`;
+    dashboardText(document.getElementById("weeklyScanTotal"), "weekly", {count: weeklyTotal});
 }
 
 
@@ -573,12 +606,9 @@ function displayStatistics(data) {
         ? "--"
         : `${confidence.toFixed(2)}%`;
 
-    document.getElementById(
-        "confidenceSampleCount"
-    ).textContent =
-        `Based on ${stats.confidence_sample_count} predictions`;
+    dashboardText(document.getElementById("confidenceSampleCount"), "confidence_samples", {count: stats.confidence_sample_count});
 
-    statisticsStatus.textContent = "";
+    bindDashboard(statisticsStatus, () => {statisticsStatus.textContent = "";});
     statisticsStatus.hidden = true;
 }
 
@@ -602,10 +632,8 @@ async function loadStatistics() {
 
         if (!response.ok || data.success !== true) {
 
-            throw new Error(
-                response.status === 401
-                    ? "Please log in to view your statistics."
-                    : "Unable to load scan statistics."
+            throw new DashboardUiError(
+                response.status === 401 ? "login_stats" : "stats_error"
             );
         }
 
@@ -615,8 +643,7 @@ async function loadStatistics() {
 
         statisticsStatus.hidden = false;
 
-        statisticsStatus.textContent =
-            error.message || "Statistics unavailable.";
+        dashboardText(statisticsStatus, error instanceof DashboardUiError ? error.message : "stats_error");
     }
 }
 
