@@ -24,13 +24,14 @@ class ApiException implements Exception {
 }
 
 class ApiClient {
-  static const _configuredUrl = String.fromEnvironment(
-    'AGROCARE_API_URL',
-    defaultValue: 'http://127.0.0.1:5000',
-  );
+  static const _configuredUrl = String.fromEnvironment('AGROCARE_API_URL');
 
-  final HttpClient _http = HttpClient()
-    ..connectionTimeout = const Duration(seconds: 15);
+  static const _debugUrl = 'http://127.0.0.1:5000';
+
+  static String get _defaultUrl =>
+      _configuredUrl.isEmpty && kDebugMode ? _debugUrl : _configuredUrl;
+
+  late final HttpClient _http;
 
   late final Uri _baseUri;
 
@@ -47,22 +48,40 @@ class ApiClient {
     _sessionEpoch++;
   }
 
-  ApiClient({String? baseUrl}) {
-    final uri = Uri.parse(baseUrl ?? _configuredUrl);
-
-    final localDebug =
-        kDebugMode && uri.scheme == 'http' && uri.host == '127.0.0.1';
-
-    if ((!localDebug && uri.scheme != 'https') ||
-        uri.host.isEmpty ||
-        uri.userInfo.isNotEmpty ||
-        uri.hasQuery ||
-        uri.hasFragment ||
-        (uri.path.isNotEmpty && uri.path != '/')) {
+  static Uri validateApiUrl(String value, {required bool debugMode}) {
+    if (value.isEmpty || value.contains(RegExp(r'[\s\\]'))) {
       throw const ApiException('Invalid API configuration.');
     }
 
-    _baseUri = uri;
+    final uri = Uri.tryParse(value);
+
+    if (uri == null) {
+      throw const ApiException('Invalid API configuration.');
+    }
+
+    final localDebug =
+        debugMode && uri.scheme == 'http' && uri.host == '127.0.0.1';
+
+    if ((!localDebug && uri.scheme != 'https') ||
+        !uri.hasAuthority ||
+        uri.host.isEmpty ||
+        uri.userInfo.isNotEmpty ||
+        uri.authority.contains('@') ||
+        uri.hasQuery ||
+        uri.hasFragment ||
+        (uri.path.isNotEmpty && uri.path != '/') ||
+        uri.port < 1 ||
+        uri.port > 65535) {
+      throw const ApiException('Invalid API configuration.');
+    }
+
+    return uri;
+  }
+
+  ApiClient({String? baseUrl}) {
+    _baseUri = validateApiUrl(baseUrl ?? _defaultUrl, debugMode: kDebugMode);
+
+    _http = HttpClient()..connectionTimeout = const Duration(seconds: 15);
   }
 
   bool get isAuthenticated => _session != null;

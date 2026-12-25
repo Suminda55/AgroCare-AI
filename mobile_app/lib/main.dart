@@ -11,8 +11,9 @@ void main() {
 
 class AgroCareApp extends StatefulWidget {
   final ApiClient? api;
+  final String? apiBaseUrl;
 
-  const AgroCareApp({super.key, this.api});
+  const AgroCareApp({super.key, this.api, this.apiBaseUrl});
 
   @override
   State<AgroCareApp> createState() => _AgroCareAppState();
@@ -20,6 +21,7 @@ class AgroCareApp extends StatefulWidget {
 
 class _AgroCareAppState extends State<AgroCareApp> {
   late final ApiClient _api;
+  bool _apiConfigured = false;
 
   Map<String, dynamic>? _user;
   String? _message;
@@ -28,12 +30,17 @@ class _AgroCareAppState extends State<AgroCareApp> {
   @override
   void initState() {
     super.initState();
-    _api = widget.api ?? ApiClient();
+    try {
+      _api = widget.api ?? ApiClient(baseUrl: widget.apiBaseUrl);
+      _apiConfigured = true;
+    } on ApiException {
+      _apiConfigured = false;
+    }
   }
 
   @override
   void dispose() {
-    if (widget.api == null) {
+    if (_apiConfigured && widget.api == null) {
       _api.dispose();
     }
     super.dispose();
@@ -77,7 +84,38 @@ class _AgroCareAppState extends State<AgroCareApp> {
       title: 'AgroCare AI',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
-      home: _user == null
+      home: !_apiConfigured
+          ? const Scaffold(
+              body: SafeArea(
+                child: Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.settings_outlined, size: 48),
+                        SizedBox(height: 20),
+                        Text(
+                          'Configuration required',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 24,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        SizedBox(height: 12),
+                        Text(
+                          'A valid server address is required. '
+                          'Please contact the AgroCare AI administrator.',
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            )
+          : _user == null
           ? AuthScreen(
               api: _api,
               initialMessage: _message,

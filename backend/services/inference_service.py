@@ -1,4 +1,5 @@
 import hashlib
+import os
 import io
 import json
 import threading
@@ -6,12 +7,66 @@ import warnings
 from pathlib import Path
 
 
-MODEL_ROOT = (
-    Path(__file__).resolve().parents[2]
-    / "ai-model"
-    / "models"
-    / "deployment_v1"
-)
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+
+def resolve_model_root():
+
+    environment = os.getenv(
+        "AGROCARE_ENV",
+        "development"
+    ).strip().lower()
+
+    if environment not in {
+        "development",
+        "production"
+    }:
+
+        raise RuntimeError("Invalid inference environment.")
+
+    setting = os.getenv(
+        "AGROCARE_MODEL_ROOT",
+        ""
+    ).strip()
+
+    if not setting:
+
+        if environment == "production":
+
+            raise RuntimeError(
+                "Production model storage must be configured."
+            )
+
+        return (
+            PROJECT_ROOT
+            / "ai-model"
+            / "models"
+            / "deployment_v1"
+        )
+
+    path = Path(setting).expanduser()
+
+    if not path.is_absolute():
+
+        raise RuntimeError(
+            "Model storage path must be absolute."
+        )
+
+    path = path.resolve()
+
+    if (
+        environment == "production"
+        and path.is_relative_to(PROJECT_ROOT)
+    ):
+
+        raise RuntimeError(
+            "Production model storage must be outside the source repository."
+        )
+
+    return path
+
+
+MODEL_ROOT = resolve_model_root()
 
 MODEL_ID = "b0_b2_tta_ensemble_v1"
 
@@ -117,6 +172,79 @@ def validate_image_bytes(payload):
         ) from exc
 
 
+def verify_deployment_artifacts():
+
+    manifest_path = (
+        MODEL_ROOT / "deployment_manifest_v1.json"
+    )
+
+    if file_sha256(manifest_path) != MANIFEST_SHA256:
+        raise RuntimeError(
+            "Deployment manifest integrity failed"
+        )
+
+    manifest = json.loads(
+        manifest_path.read_bytes()
+    )
+
+    if manifest["deployment_id"] != MODEL_ID:
+        raise RuntimeError("Invalid deployment ID")
+
+    expected_files = {
+
+        "efficientnetv2b0_stage2_best.keras",
+
+        "efficientnetv2b2_best.keras",
+
+        "agrocare_final_inference_selection_v1.json"
+    }
+
+    records = manifest["files"]
+
+    if (
+        len(records) != 3
+        or {
+            record["filename"]
+            for record in records
+        } != expected_files
+    ):
+        raise RuntimeError(
+            "Invalid deployment file inventory"
+        )
+
+    for record in records:
+
+        path = MODEL_ROOT / record["filename"]
+
+        if (
+            not path.is_file()
+            or path.stat().st_size != record["size_bytes"]
+            or file_sha256(path) != record["sha256"]
+        ):
+            raise RuntimeError(
+                "Deployment file integrity failed"
+            )
+
+    selection = json.loads(
+        (
+            MODEL_ROOT /
+            "agrocare_final_inference_selection_v1.json"
+        ).read_bytes()
+    )
+
+    class_names = tuple(
+        selection["class_names"]
+    )
+
+    if (
+        len(class_names) != 38
+        or len(set(class_names)) != 38
+    ):
+        raise RuntimeError("Invalid class mapping")
+
+    return class_names
+
+
 def load_inference_engine():
 
     global _engine
@@ -144,73 +272,7 @@ def load_inference_engine():
                     "Unsupported inference environment"
                 )
 
-            manifest_path = (
-                MODEL_ROOT / "deployment_manifest_v1.json"
-            )
-
-            if file_sha256(manifest_path) != MANIFEST_SHA256:
-                raise RuntimeError(
-                    "Deployment manifest integrity failed"
-                )
-
-            manifest = json.loads(
-                manifest_path.read_bytes()
-            )
-
-            if manifest["deployment_id"] != MODEL_ID:
-                raise RuntimeError("Invalid deployment ID")
-
-            expected_files = {
-
-                "efficientnetv2b0_stage2_best.keras",
-
-                "efficientnetv2b2_best.keras",
-
-                "agrocare_final_inference_selection_v1.json"
-            }
-
-            records = manifest["files"]
-
-            if (
-                len(records) != 3
-                or {
-                    record["filename"]
-                    for record in records
-                } != expected_files
-            ):
-                raise RuntimeError(
-                    "Invalid deployment file inventory"
-                )
-
-            for record in records:
-
-                path = MODEL_ROOT / record["filename"]
-
-                if (
-                    not path.is_file()
-                    or path.stat().st_size != record["size_bytes"]
-                    or file_sha256(path) != record["sha256"]
-                ):
-                    raise RuntimeError(
-                        "Deployment file integrity failed"
-                    )
-
-            selection = json.loads(
-                (
-                    MODEL_ROOT /
-                    "agrocare_final_inference_selection_v1.json"
-                ).read_bytes()
-            )
-
-            class_names = tuple(
-                selection["class_names"]
-            )
-
-            if (
-                len(class_names) != 38
-                or len(set(class_names)) != 38
-            ):
-                raise RuntimeError("Invalid class mapping")
+            class_names = verify_deployment_artifacts()
 
             b0 = keras.models.load_model(
 
