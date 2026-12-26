@@ -18,7 +18,11 @@ class Config:
         "development"
     ).strip().lower()
 
-    IS_PRODUCTION = ENVIRONMENT == "production"
+    IS_DEMO = ENVIRONMENT == "demo"
+
+    # Existing production-hardening flag also covers
+    # the isolated public demo deployment.
+    IS_PRODUCTION = ENVIRONMENT in {"production", "demo"}
 
     DEBUG = False
 
@@ -54,7 +58,8 @@ class Config:
 
         if cls.ENVIRONMENT not in {
             "development",
-            "production"
+            "production",
+            "demo"
         }:
 
             raise RuntimeError(

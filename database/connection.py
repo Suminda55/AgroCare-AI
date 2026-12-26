@@ -22,7 +22,8 @@ def _connection_options():
 
     if environment not in {
         "development",
-        "production"
+        "production",
+        "demo"
     }:
 
         raise RuntimeError(
@@ -56,7 +57,20 @@ def _connection_options():
         "connection_timeout": 10
     }
 
-    production = environment == "production"
+    demo = environment == "demo"
+
+    production = environment in {"production", "demo"}
+
+    if demo:
+        if (
+            options["host"] != "127.0.0.1"
+            or options["port"] != 3306
+            or options["database"] != "agrocare_demo_db"
+            or options["user"] != "agrocare_demo"
+        ):
+            raise RuntimeError(
+                "Demo mode requires the isolated loopback database."
+            )
 
     if production:
 
@@ -106,7 +120,7 @@ def _connection_options():
             ssl_ca=str(ca_path.resolve()),
             ssl_disabled=False,
             ssl_verify_cert=True,
-            ssl_verify_identity=True,
+            ssl_verify_identity=not demo,
             tls_versions=["TLSv1.2", "TLSv1.3"]
         )
 

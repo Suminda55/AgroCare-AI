@@ -19,7 +19,8 @@ def resolve_model_root():
 
     if environment not in {
         "development",
-        "production"
+        "production",
+        "demo"
     }:
 
         raise RuntimeError("Invalid inference environment.")
@@ -31,7 +32,7 @@ def resolve_model_root():
 
     if not setting:
 
-        if environment == "production":
+        if environment in {"production", "demo"}:
 
             raise RuntimeError(
                 "Production model storage must be configured."
@@ -55,7 +56,7 @@ def resolve_model_root():
     path = path.resolve()
 
     if (
-        environment == "production"
+        environment in {"production", "demo"}
         and path.is_relative_to(PROJECT_ROOT)
     ):
 

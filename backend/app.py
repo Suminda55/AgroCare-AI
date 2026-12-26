@@ -22,6 +22,11 @@ app.config.from_object(Config)
 
 Config.validate()
 
+if getattr(Config, "IS_DEMO", False):
+    from services.demo_policy import install_demo_limits
+
+    install_demo_limits(app)
+
 @app.before_request
 def limit_account_request_body():
 
