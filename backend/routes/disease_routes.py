@@ -95,6 +95,32 @@ def detect_disease():
                 "message": "Image exceeds 10 MB limit"
             }), 413
 
+        # Optional explicit rice preview mode; legacy clients use V1.
+        modes = request.form.getlist("crop_mode")
+
+        if len(modes) > 1 or (modes and modes[0] not in {"v1", "rice"}):
+            return jsonify({
+                "success": False,
+                "message": "Unsupported crop mode"
+            }), 400
+
+        if modes == ["rice"]:
+            # Lazy import preserves the unchanged V1 startup contract.
+            from services.rice_inference_service import (
+                is_rice_enabled,
+                predict_rice_image_bytes
+            )
+
+            if not is_rice_enabled():
+                return jsonify({
+                    "success": False,
+                    "message": "Experimental rice detection is disabled"
+                }), 503
+
+            # Neither possible matches nor uncertain rice results are saved.
+            # No V1 recommendation lookup or chemical guidance is performed.
+            return jsonify(predict_rice_image_bytes(payload)), 200
+
         # Verified AI inference before saving
 
         prediction = predict_image_bytes(

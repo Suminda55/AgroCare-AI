@@ -522,5 +522,86 @@ class DetectionIntegrationTests(unittest.TestCase):
         self.assert_no_writes()
 
 
+    def upload_crop_mode(self, mode):
+        from io import BytesIO
+
+        return self.client.post(
+            "/api/detect",
+            data={
+                "image": (BytesIO(self.IMAGE), "leaf.jpg"),
+                "crop_mode": mode,
+            },
+            content_type="multipart/form-data",
+        )
+
+    def mock_rice_service(self, enabled=True, result=None):
+        module = types.ModuleType("services.rice_inference_service")
+        module.is_rice_enabled = Mock(return_value=enabled)
+        module.predict_rice_image_bytes = Mock(return_value=result)
+        return module
+
+    def test_unknown_crop_mode_rejected(self):
+        self.login()
+        response = self.upload_crop_mode("other")
+        self.assertEqual(response.status_code, 400)
+        self.predict.assert_not_called()
+        self.assert_no_writes()
+
+    def test_anonymous_rice_upload_rejected(self):
+        mock_service = self.mock_rice_service()
+        with patch.dict(sys.modules, {"services.rice_inference_service": mock_service}):
+            response = self.upload_crop_mode("rice")
+        self.assertEqual(response.status_code, 401)
+        mock_service.predict_rice_image_bytes.assert_not_called()
+        self.predict.assert_not_called()
+        self.assert_no_writes()
+
+    def test_disabled_rice_rejected_without_inference(self):
+        self.login()
+        mock_service = self.mock_rice_service(enabled=False)
+        with patch.dict(sys.modules, {"services.rice_inference_service": mock_service}):
+            response = self.upload_crop_mode("rice")
+        self.assertEqual(response.status_code, 503)
+        mock_service.predict_rice_image_bytes.assert_not_called()
+        self.predict.assert_not_called()
+        self.assert_no_writes()
+
+    def test_rice_preview_never_persists_or_uses_v1_guidance(self):
+        for status, label in (("possible_match", "Leaf Blast"), ("uncertain", None)):
+            with self.subTest(status=status):
+                self.login()
+                body = {
+                    "success": True,
+                    "crop_mode": "rice",
+                    "status": status,
+                    "disease": label,
+                    "experimental": True,
+                    "review_required": True,
+                    "saved": False,
+                    "recommendation": None,
+                }
+                mock_service = self.mock_rice_service(result=body)
+                with patch.dict(sys.modules, {"services.rice_inference_service": mock_service}):
+                    with patch.object(self.disease_routes, "get_recommendation") as guidance:
+                        response = self.upload_crop_mode("rice")
+                        guidance.assert_not_called()
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.get_json(), body)
+                mock_service.predict_rice_image_bytes.assert_called_once_with(self.IMAGE)
+                self.predict.assert_not_called()
+                self.assert_no_writes()
+
+    def test_rice_inference_failure_has_no_persistence(self):
+        self.login()
+        mock_service = self.mock_rice_service()
+        mock_service.predict_rice_image_bytes.side_effect = InferenceUnavailableError(
+            "synthetic rice failure"
+        )
+        with patch.dict(sys.modules, {"services.rice_inference_service": mock_service}):
+            response = self.upload_crop_mode("rice")
+        self.assertEqual(response.status_code, 503)
+        self.predict.assert_not_called()
+        self.assert_no_writes()
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
