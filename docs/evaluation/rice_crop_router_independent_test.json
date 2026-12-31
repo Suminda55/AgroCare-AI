@@ -1,0 +1,32 @@
+{
+  "model_id": "agrocare_crop_router_v1",
+  "model_sha256": "d03f847830a84e100f9f93a5765746f338f232dcddc81de5c0b262ff732e7ce6",
+  "dataset": "Rice",
+  "test_manifest_sha256": "cec11536bfdd9e5ccaffa1049f61e5776986cb7ab75b1db4a15cabefb138a6ab",
+  "test_images": 246,
+  "overall_correct": 246,
+  "overall_accuracy": 1.0,
+  "accepted": 246,
+  "accepted_correct": 246,
+  "coverage": 1.0,
+  "accepted_accuracy": 1.0,
+  "confidence_threshold": 0.97,
+  "temperature": 0.8972027003827503,
+  "predicted_crop_counts": {
+    "apple": 0,
+    "bell_pepper": 0,
+    "blueberry": 0,
+    "cherry": 0,
+    "corn": 0,
+    "grape": 0,
+    "orange": 0,
+    "peach": 0,
+    "potato": 0,
+    "raspberry": 0,
+    "rice": 246,
+    "soybean": 0,
+    "squash": 0,
+    "strawberry": 0,
+    "tomato": 0
+  }
+}

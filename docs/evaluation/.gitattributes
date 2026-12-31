@@ -1,1 +1,4 @@
 rice_v2_independent_test.json -text whitespace=cr-at-eol
+plantvillage_crop_router_independent_test.json -text
+rice_crop_router_independent_test.json -text
+crop_router_v1_combined_test_report.json -text

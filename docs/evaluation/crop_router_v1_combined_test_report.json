@@ -1,0 +1,22 @@
+{
+  "model_id": "agrocare_crop_router_v1",
+  "model_sha256": "d03f847830a84e100f9f93a5765746f338f232dcddc81de5c0b262ff732e7ce6",
+  "crop_classes": 15,
+  "test_images": 5682,
+  "overall_correct": 5627,
+  "overall_accuracy": 0.990320309750088,
+  "accepted": 5434,
+  "accepted_correct": 5430,
+  "accepted_accuracy": 0.9992638940007361,
+  "coverage": 0.9563533966913059,
+  "incorrect_accepted": 4,
+  "temperature": 0.8972027003827503,
+  "confidence_threshold": 0.97,
+  "source_report_hashes": {
+    "plantvillage": "8747c98c62b5aaa19ed246cdbacd47863f87f504cc64dac5b3a0ebe82dcd86b9",
+    "rice": "eacfc7d8aa8ce31c9237d7e5d5364f7ae90be1971b287583e684de1733d58ff9"
+  },
+  "evaluation_scope": "same-source group-separated holdout",
+  "unknown_crop_validation": "PENDING",
+  "external_field_validation": "PENDING"
+}
